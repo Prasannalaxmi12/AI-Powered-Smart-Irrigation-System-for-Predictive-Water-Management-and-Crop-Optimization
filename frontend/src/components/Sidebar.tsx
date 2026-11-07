@@ -46,9 +46,16 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
     .join('')
     .toUpperCase() || 'KJ';
 
+  const sectionTitles: Record<string, string> = {
+    core: t('navFields'),
+    intel: t('navAnalytics'),
+    sys: t('navSettings'),
+    backend: 'Backend & MLOps'
+  };
+
   const navigationSections = [
     {
-      title: "Core Operations",
+      titleKey: 'core',
       items: [
         { href: '/', labelKey: 'navDashboard', icon: LayoutDashboard },
         { href: '/fields', labelKey: 'navFields', icon: Layers },
@@ -58,7 +65,7 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
       ]
     },
     {
-      title: "Intelligence & Reports",
+      titleKey: 'intel',
       items: [
         { href: '/analytics', labelKey: 'navAnalytics', icon: BarChart3 },
         { href: '/voice', labelKey: 'navVoice', icon: Mic, badgeText: 'Sarvam AI' },
@@ -67,7 +74,7 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
       ]
     },
     {
-      title: "System & Info",
+      titleKey: 'sys',
       items: [
         { href: '/settings', labelKey: 'navSettings', icon: Settings },
         { href: '/about', labelKey: 'navAbout', icon: Info },
@@ -75,7 +82,7 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
       ]
     },
     {
-      title: "Backend & MLOps",
+      titleKey: 'backend',
       items: [
         { href: 'http://127.0.0.1:8000/docs', labelKey: 'FastAPI Swagger', icon: Cpu, isExternal: true },
         { href: 'http://127.0.0.1:5000', labelKey: 'MLflow Dashboard', icon: Activity, isExternal: true },
@@ -100,8 +107,8 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
                 {t('appName')}
               </span>
             </div>
-            <p className="text-[11px] text-agri-200/80 font-medium">
-              Smart Predictive Irrigation
+            <p className="text-[11px] text-agri-200/80 font-medium truncate max-w-[170px]" title={t('appTagline')}>
+              {t('appTagline')}
             </p>
           </div>
         </Link>
@@ -126,14 +133,14 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
           <button
             onClick={() => { logout(); window.location.href = '/login'; }}
             className="p-1.5 rounded-lg text-agri-300 hover:text-white hover:bg-agri-800 transition-colors"
-            title="Sign out"
-            aria-label="Sign out"
+            title={t('logout')}
+            aria-label={t('logout')}
           >
             <LogOut className="w-4 h-4" />
           </button>
         ) : (
           <Link href="/login" className="text-[10px] font-bold text-emerald-300 hover:text-white">
-            Sign in
+            {t('signIn')}
           </Link>
         )}
       </div>
@@ -143,7 +150,7 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
         {navigationSections.map((section, idx) => (
           <div key={idx} className="space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-agri-400 px-3">
-              {section.title}
+              {sectionTitles[section.titleKey] || section.titleKey}
             </span>
             {section.items.map((item: any) => {
               const isActive = pathname === item.href;

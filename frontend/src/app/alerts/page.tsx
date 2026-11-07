@@ -120,10 +120,10 @@ export default function AlertsPage() {
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center">
               <Bell className="w-6 h-6 text-agri-700 mr-2" />
-              {t('alertsTitle')} & Multi-Channel Delivery
+              {t('alertsTitle')}
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Automated triggers via Web Push API, Twilio SMS, and SendGrid Email
+              {t('appTagline')}
             </p>
           </div>
 
@@ -137,10 +137,10 @@ export default function AlertsPage() {
                   setShowConfigModal(true);
                 }
               }}
-              className="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-xs"
+              className="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5 text-slate-600" />
-              <span>Configure Thresholds</span>
+              <span>{t('navConfig')}</span>
             </button>
 
             <button
@@ -194,13 +194,13 @@ export default function AlertsPage() {
               <button
                 key={tab}
                 onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all capitalize ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   statusFilter === tab
                     ? 'bg-agri-800 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab === 'active' ? 'Active Alerts' : tab === 'resolved' ? 'Resolved History' : 'All Alerts'}
+                {tab === 'active' ? t('criticalAlert') : tab === 'resolved' ? t('completedStatus') : t('viewAll')}
               </button>
             ))}
           </div>

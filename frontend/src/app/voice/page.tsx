@@ -144,8 +144,15 @@ export default function VoiceAssistantPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isProcessing]);
 
-  // Play audio from base64 or fallback to browser synthesis
-  const playAudio = (audioBase64?: string, text?: string) => {
+  // Play audio from base64 or fallback to browser synthesis with script detection
+  const playAudio = (audioBase64?: string, text?: string, langCode?: SupportedLanguage) => {
+    const targetLang = langCode || (
+      text && /[\u0C00-\u0C7F]/.test(text) ? 'te' :
+      text && /[\u0C80-\u0CFF]/.test(text) ? 'kn' :
+      text && /[\u0900-\u097F]/.test(text) ? 'hi' :
+      text && /[\u0B80-\u0BFF]/.test(text) ? 'ta' : language
+    );
+
     if (audioBase64) {
       try {
         if (audioPlayerRef.current) {
@@ -154,21 +161,28 @@ export default function VoiceAssistantPage() {
         const audio = new Audio(`data:audio/wav;base64,${audioBase64}`);
         audioPlayerRef.current = audio;
         audio.play().catch(() => {
-          if (text) speakText(text, language);
+          if (text) speakText(text, targetLang);
         });
         return;
       } catch {
-        if (text) speakText(text, language);
+        if (text) speakText(text, targetLang);
         return;
       }
     }
     if (text) {
-      speakText(text, language);
+      speakText(text, targetLang);
     }
   };
 
   const handleSend = async (queryText: string) => {
     if (!queryText.trim()) return;
+
+    // Detect script from input to ensure correct request language
+    const queryLang: SupportedLanguage = 
+      /[\u0C00-\u0C7F]/.test(queryText) ? 'te' :
+      /[\u0C80-\u0CFF]/.test(queryText) ? 'kn' :
+      /[\u0900-\u097F]/.test(queryText) ? 'hi' :
+      /[\u0B80-\u0BFF]/.test(queryText) ? 'ta' : language;
 
     setMicError(null);
     const userMsg: ChatMessage = {
@@ -183,7 +197,7 @@ export default function VoiceAssistantPage() {
     setIsProcessing(true);
 
     try {
-      const res = await api.sendVoiceQuery(queryText, language, selectedFieldId);
+      const res = await api.sendVoiceQuery(queryText, queryLang, selectedFieldId);
       const aiMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         sender: 'ai',
@@ -196,19 +210,19 @@ export default function VoiceAssistantPage() {
         audio_base64: res.response_audio_base64
       };
       setMessages(prev => [...prev, aiMsg]);
-      playAudio(res.response_audio_base64, res.response_text);
+      playAudio(res.response_audio_base64, res.response_text, (res.language as SupportedLanguage) || queryLang);
     } catch (err: any) {
       console.error(err);
       const errorMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         sender: 'ai',
-        text: language === 'kn'
+        text: queryLang === 'kn'
           ? "ಕ್ಷಮಿಸಿ, ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ."
-          : language === 'hi'
+          : queryLang === 'hi'
           ? "क्षमा करें, जानकारी लोड नहीं हो सकी। कृपया पुनः प्रयास करें।"
-          : language === 'te'
+          : queryLang === 'te'
           ? "క్షమించండి, సమాచారం పొందడం సాధ్యపడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి."
-          : language === 'ta'
+          : queryLang === 'ta'
           ? "மன்னிக்கவும், தகவலைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
           : "Sorry, could not connect to irrigation telemetry. Please try again.",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

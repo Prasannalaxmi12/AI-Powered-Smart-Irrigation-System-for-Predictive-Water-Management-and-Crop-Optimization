@@ -602,6 +602,19 @@ export const api = {
   // Voice Assistant
   async sendVoiceQuery(queryText: string, language: SupportedLanguage, fieldId?: number): Promise<VoiceQueryResponseData> {
     const qLower = queryText.toLowerCase();
+    
+    // Auto-detect Indic script from query to ensure strict native output
+    let effectiveLang = language;
+    if (/[\u0C00-\u0C7F]/.test(queryText)) {
+      effectiveLang = 'te'; // Telugu
+    } else if (/[\u0C80-\u0CFF]/.test(queryText)) {
+      effectiveLang = 'kn'; // Kannada
+    } else if (/[\u0900-\u097F]/.test(queryText)) {
+      effectiveLang = 'hi'; // Hindi
+    } else if (/[\u0B80-\u0BFF]/.test(queryText)) {
+      effectiveLang = 'ta'; // Tamil
+    }
+
     let reply = "";
     let intent = "GENERAL_ADVISORY";
 
@@ -612,13 +625,13 @@ export const api = {
       qLower.includes("నీరు") || qLower.includes("నీళ్లు") || qLower.includes("పెట్టాలా") || qLower.includes("కావాలా") || qLower.includes("అవసరమా")
     ) {
       intent = "IRRIGATION_CHECK";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಹೌದು! ಉತ್ತರ ಪಾರ್ಸೆಲ್‌ನಲ್ಲಿರುವ ಟೊಮ್ಯಾಟೊ ಬೆಳೆಗೆ ತುರ್ತಾಗಿ ನೀರು ಬೇಕಾಗಿದೆ. ಮಣ್ಣಿನ ತೇವಾಂಶವು ಕೇವಲ 16.8% ರಷ್ಟಿದೆ. ಬೆಳಗ್ಗೆ 6:00 ರಿಂದ 7:30 ರೊಳಗೆ 11,500 ಲೀಟರ್ ನೀರುಣಿಸಲು ಎಐ ಶಿಫಾರಸು ಮಾಡುತ್ತದೆ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "हाँ! उत्तर पार्सल में टमाटर की फसल को पानी की तुरंत आवश्यकता है। मिट्टी की नमी केवल 16.8% है। सुबह 6:00 से 7:30 बजे के बीच 11,500 लीटर पानी देने की सलाह है।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "అవును! ఉత్తర పార్సెల్ లోని టొమాటో పంటకు వెంటనే నీరు అవసరం. నేల తేమ 16.8% మాత్రమే ఉంది (కనీస పరిమితి 24%). ఉదయం 06:00 నుండి 07:30 మధ్య 11,500 లీటర్ల నీరు అందించాలని ఏఐ సిఫార్సు చేస్తోంది."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "ஆம்! வடக்கு பார்சல் தக்காளி பயிருக்கு உடனடியாக தண்ணீர் தேவைப்படுகிறது. மண் ஈரப்பதம் 16.8% மட்டுமே உள்ளது. காலை 6:00 முதல் 7:30 மணிக்குள் 11,500 லிட்டர் தண்ணீர் பாய்ச்ச AI பரிந்துரைக்கிறது."
         : "Yes! North Parcel (Tomato) urgently needs water. Soil moisture is at 16.8%. AI recommends 11,500 Liters between 06:00 AM and 07:30 AM.";
     } else if (
@@ -628,13 +641,13 @@ export const api = {
       qLower.includes("వాతావరణం") || qLower.includes("వర్షం") || qLower.includes("ఎండ") || qLower.includes("వాన")
     ) {
       intent = "WEATHER_REPORT";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಮಂಡ್ಯ ಹವಾಮಾನ: ಇಂದು 31°C ಬಿಸಿಲಿನ ವಾತಾವರಣವಿದೆ. ಬುಧವಾರ 18ಮಿಮೀ ಮಳೆಯಾಗುವ ಸಾಧ್ಯತೆಯಿದೆ. ನೀರು ಉಳಿಸಲು ಎಐ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಬದಲಾಯಿಸಿದೆ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "मंड्या का मौसम: आज 31°C धूप रहेगी। बुधवार को 18 मिमी बारिश की संभावना है। एआई ने पानी बचाने के लिए सिंचाई रोक दी है।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "మండ్య వాతావరణం: నేడు 31°C ఎండగా ఉంటుంది. బుధవారం 18 మి.మీ వర్ష సూచన ఉంది. నీటిని ఆదా చేయడానికి ఏఐ సాగునీటిని వాయిదా వేసింది."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "மண்டியா வானிலை: இன்று 31°C வெயில் இருக்கும். புதன்கிழமை 18 மிமீ மழை பெய்ய வாய்ப்புள்ளது. தண்ணீரைச் சேமிக்க AI பாசனத்தை ஒத்திவைத்துள்ளது."
         : "Mandya weather: Sunny today at 31°C. 18mm rainfall forecast on Wednesday. AI has deferred scheduled watering to save water.";
     } else if (
@@ -644,13 +657,13 @@ export const api = {
       qLower.includes("మోటార్") || qLower.includes("మోటారు") || qLower.includes("పంపు") || qLower.includes("ఆన్")
     ) {
       intent = "PUMP_ACTION";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಉತ್ತರ ಪಾರ್ಸೆಲ್ ಟೊಮ್ಯಾಟೊ ಬೆಳೆಗೆ ನೀರಾವರಿ ಮೋಟಾರ್ ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ. 45 ನಿಮಿಷಗಳ ಚಕ್ರ ನಿಗದಿಯಾಗಿದೆ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "उत्तर पार्सल टमाटर के लिए पानी का मोटर चालू कर दिया गया है। 45 मिनट का चक्र तय है।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "ఉత్తర పార్సెల్ టొమాటో పంటకు సాగునీటి మోటార్ ప్రారంభించబడింది. 45 నిమిషాల పాటు నీటి సరఫరా షెడ్యూల్ చేయబడింది."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "வடக்கு பார்சல் தக்காளிக்கு பாசன மோட்டார் இயக்கப்பட்டது. 45 நிமிட சுழற்சி திட்டமிடப்பட்டுள்ளது."
         : "Started irrigation pump for North Parcel (Tomato). Scheduled cycle runtime is 45 minutes.";
     } else if (
@@ -660,13 +673,13 @@ export const api = {
       qLower.includes("ఎంత నీరు") || qLower.includes("ఎన్ని లీటర్లు") || qLower.includes("పరిమాణం")
     ) {
       intent = "WATER_QUANTITY";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಉತ್ತರ ಪಾರ್ಸೆಲ್ (1.5 ಎಕರೆ ಟೊಮ್ಯಾಟೊ) ಮಣ್ಣಿನ ತೇವಾಂಶ 16.8% ರಷ್ಟಿದೆ. ಸೂಕ್ತ ತೇವಾಂಶ ತಲುಪಲು 11,500 ಲೀಟರ್ ನೀರು (45 ನಿಮಿಷ ಹನಿ ನೀರಾವರಿ) ಬೇಕಾಗಿದೆ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "उत्तर पार्सल (1.5 एकड़ टमाटर) के लिए नमी 16.8% है। इष्टतम नमी स्तर के लिए ठीक 11,500 लीटर पानी (45 मिनट ड्रिप चक्र) की आवश्यकता है।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "ఉత్తర పార్సెల్ (1.5 ఎకరాల టొమాటో) కోసం నేల తేమ 16.8% ఉంది. క్షేత్ర సామర్థ్యాన్ని పునరుద్ధరించడానికి సరిగ్గా 11,500 లీటర్ల నీరు (45 నిమిషాల డ్రిప్ సైకిల్) అవసరం."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "வடக்கு பார்சல் (1.5 ஏக்கர் தக்காளி) மண் ஈரப்பதம் 16.8% உள்ளது. உகந்த ஈரப்பதத்திற்கு 11,500 லிட்டர் தண்ணீர் (45 நிமிட சொட்டு நீர் பாசனம்) தேவைப்படுகிறது."
         : "For North Parcel (1.5 acres of Tomato), soil moisture is 16.8%. To restore optimal capacity, it requires 11,500 Liters (45-min drip cycle).";
     } else if (
@@ -676,13 +689,13 @@ export const api = {
       qLower.includes("ఎప్పుడు") || qLower.includes("తదుపరి") || qLower.includes("సాగునీరు")
     ) {
       intent = "NEXT_SCHEDULE";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಉತ್ತರ ಪಾರ್ಸೆಲ್‌ಗೆ ಮುಂದಿನ ನೀರಾವರಿ ನಾಳೆ ಬೆಳಗ್ಗೆ 06:00 ರಿಂದ 07:30 ರವರೆಗೆ ನಿಗದಿಯಾಗಿದೆ (11,500 ಲೀಟರ್)."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "उत्तर पार्सल के लिए अगली सिंचाई कल सुबह 06:00 से 07:30 बजे निर्धारित है (11,500 लीटर)।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "ఉత్తర పార్సెల్ కు తదుపరి సాగునీటి సమయం రేపు ఉదయం 06:00 నుండి 07:30 వరకు షెడ్యూల్ చేయబడింది (11,500 లీటర్లు)."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "வடக்கு பார்சலுக்கு அடுத்த பாசனம் நாளை காலை 06:00 முதல் 07:30 வரை திட்டமிடப்பட்டுள்ளது (11,500 லிட்டர்)."
         : "Next irrigation for North Parcel is scheduled tomorrow from 06:00 AM to 07:30 AM (11,500 Liters).";
     } else if (
@@ -692,23 +705,23 @@ export const api = {
       qLower.includes("హెచ్చరిక") || qLower.includes("సమస్య") || qLower.includes("ప్రమాదం")
     ) {
       intent = "FIELD_WARNING";
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ಉತ್ತರ ಪಾರ್ಸೆಲ್‌ನಲ್ಲಿ ತೀವ್ರ ಎಚ್ಚರಿಕೆ ಇದೆ: ಮಣ್ಣಿನ ತೇವಾಂಶ 16.8% ಕ್ಕೆ ಇಳಿದಿದೆ. ಇಂದೇ ನೀರುಣಿಸುವುದು ಅತ್ಯಗತ್ಯ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "उत्तर पार्सल में सक्रिय चेतावनी है: मिट्टी की नमी 16.8% तक गिर गई है। आज ही सिंचाई करना आवश्यक है।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "ఉత్తర పార్సెల్ లో సక్రియ హెచ్చరిక ఉంది: నేల తేమ 16.8% కి పడిపోయింది. ఈ రోజే నీరు అందించడం అత్యవసరం."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "வடக்கு பார்சலில் தீவிர எச்சரிக்கை உள்ளது: மண் ஈரப்பதம் 16.8% ஆக குறைந்துள்ளது. இன்றே பாசனம் செய்வது அவசியமாகும்."
         : "Critical alert in North Parcel: Soil moisture has dropped to 16.8%. Immediate irrigation is required today.";
     } else {
-      reply = language === 'kn'
+      reply = effectiveLang === 'kn'
         ? "ನಮಸ್ಕಾರ ರಮೇಶ್ ಅವರೇ! ನಾನು ಕೃಷಿ ಮಿತ್ರ. ಯಾವ ಹೊಲಕ್ಕೆ ನೀರು ಬೇಕು, ಹವಾಮಾನ ಹೇಗಿದೆ ಅಥವಾ ಪಂಪ್ ಆನ್ ಮಾಡಲು ನನಗೆ ಕೇಳಿ."
-        : language === 'hi'
+        : effectiveLang === 'hi'
         ? "नमस्ते रमेश जी! मैं कृषि मित्र हूँ। खेत में पानी, मौसम या मोटर चलाने के बारे में मुझसे पूछें।"
-        : language === 'te'
+        : effectiveLang === 'te'
         ? "నమస్కారం రమేష్ గారూ! నేను కృషి మిత్ర. ఏ పొలానికి నీరు కావాలి, వాతావరణం ఎలా ఉంది లేదా మోటార్ ఆన్ చేయాలా అని నన్ను అడగండి."
-        : language === 'ta'
+        : effectiveLang === 'ta'
         ? "வணக்கம் ரமேஷ் அவர்களே! நான் கிருஷி மித்ரா. எந்த நிலத்திற்கு தண்ணீர் தேவை, வானிலை அல்லது மோட்டார் இயக்குவது பற்றி என்னிடம் கேளுங்கள்."
         : "Namaste Ramesh Ji! I am Krishi Mitra. Ask me if any field needs water, check weather, or turn on your motor.";
     }
@@ -717,13 +730,13 @@ export const api = {
       `${API_BASE}/voice/query`,
       {
         method: 'POST',
-        body: JSON.stringify({ query_text: queryText, language, field_id: fieldId })
+        body: JSON.stringify({ query_text: queryText, language: effectiveLang, field_id: fieldId })
       },
       {
         query_recognized: queryText,
         response_text: reply,
         intent_detected: intent,
-        language: language,
+        language: effectiveLang,
         is_simulated: true,
         provider: 'SIMULATED_DEMO_TTS',
         grounded_data: {

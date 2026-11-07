@@ -114,7 +114,7 @@ export default function SchedulePage() {
               {t('navSchedule')}
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Time-slotted irrigation plans optimized to prevent evaporation and conserve power
+              {t('appTagline')}
             </p>
           </div>
 
@@ -122,18 +122,18 @@ export default function SchedulePage() {
             <button
               onClick={handleAutoOptimize}
               disabled={isAutoGenerating}
-              className="flex items-center space-x-1.5 bg-gradient-to-r from-emerald-600 to-agri-700 hover:from-emerald-700 hover:to-agri-800 text-white px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95"
+              className="flex items-center space-x-1.5 bg-gradient-to-r from-emerald-600 to-agri-700 hover:from-emerald-700 hover:to-agri-800 text-white px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>{isAutoGenerating ? 'Optimizing...' : t('generateAutoSchedule')}</span>
+              <span>{isAutoGenerating ? '...' : t('generateAutoSchedule')}</span>
             </button>
 
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-2xl text-xs font-bold border border-slate-200 transition-all"
+              className="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-2xl text-xs font-bold border border-slate-200 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Add Plan</span>
+              <span className="hidden sm:inline">{t('addField')}</span>
             </button>
           </div>
         </div>
@@ -144,13 +144,13 @@ export default function SchedulePage() {
             <button
               key={view}
               onClick={() => setViewFilter(view)}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
+              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all border cursor-pointer ${
                 viewFilter === view
                   ? 'bg-agri-800 text-white border-agri-900 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              {view === 'today' ? t('todaysSchedules') : view === 'weekly' ? t('weeklySchedules') : 'All Schedules'}
+              {view === 'today' ? t('todaysSchedules') : view === 'weekly' ? t('weeklySchedules') : t('viewAll')}
             </button>
           ))}
         </div>
@@ -165,8 +165,8 @@ export default function SchedulePage() {
         ) : schedules.length === 0 ? (
           <div className="bg-white p-12 rounded-3xl border border-slate-200 text-center">
             <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-700">No scheduled irrigation for this view</h3>
-            <p className="text-xs text-slate-500 mt-1">Click "Auto-Optimize Schedule" to evaluate soil moisture and generate new plans.</p>
+            <h3 className="text-base font-bold text-slate-700">{t('needsWaterNo')}</h3>
+            <p className="text-xs text-slate-500 mt-1">{t('generateAutoSchedule')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -200,7 +200,7 @@ export default function SchedulePage() {
                           </h3>
                         </div>
                         <div className="text-xs text-slate-500 font-medium mt-0.5">
-                          Date: <strong className="text-slate-700">{item.scheduled_date}</strong> • {item.start_time} - {item.end_time}
+                          {item.scheduled_date} • {item.start_time} - {item.end_time}
                         </div>
                       </div>
                     </div>
@@ -210,25 +210,25 @@ export default function SchedulePage() {
                       isSkipped ? 'bg-slate-200 text-slate-700' :
                       'bg-amber-100 text-amber-900'
                     }`}>
-                      {item.status}
+                      {isCompleted ? t('completedStatus') : isSkipped ? t('skippedStatus') : t('pendingStatus')}
                     </span>
                   </div>
 
                   {/* Water & Duration Stats */}
                   <div className="grid grid-cols-2 gap-2 my-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-500 block font-bold uppercase">Volume</span>
+                      <span className="text-[10px] text-slate-500 block font-bold uppercase">{t('recVolume')}</span>
                       <span className="text-sm font-black text-sky-800 flex items-center mt-0.5">
                         <Droplet className="w-3.5 h-3.5 mr-1 text-sky-500" />
-                        {item.water_volume_liters.toLocaleString()} Liters
+                        {item.water_volume_liters.toLocaleString()} {t('litersUnit')}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] text-slate-500 block font-bold uppercase">Duration</span>
+                      <span className="text-[10px] text-slate-500 block font-bold uppercase">{t('recDuration')}</span>
                       <span className="text-sm font-black text-slate-800 flex items-center mt-0.5">
                         <Clock className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                        {item.duration_minutes} Mins
+                        {item.duration_minutes} {t('cycleDuration')}
                       </span>
                     </div>
                   </div>

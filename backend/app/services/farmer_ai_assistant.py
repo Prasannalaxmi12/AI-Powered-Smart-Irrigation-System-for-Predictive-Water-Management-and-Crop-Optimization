@@ -179,7 +179,28 @@ class FarmerAIAssistant:
         """
         field, sensor, alerts, schedules = self.resolve_field_context(db, query, field_id)
         intent = self.detect_intent(query)
-        lang_base = language.split("-")[0].lower()
+        
+        # Script-based auto-detection: if query is written in Indic script, strictly respect it
+        detected_lang = None
+        for ch in query:
+            cp = ord(ch)
+            if 0x0C00 <= cp <= 0x0C7F:
+                detected_lang = "te"  # Telugu
+                break
+            elif 0x0C80 <= cp <= 0x0CFF:
+                detected_lang = "kn"  # Kannada
+                break
+            elif 0x0900 <= cp <= 0x097F:
+                detected_lang = "hi"  # Hindi
+                break
+            elif 0x0B80 <= cp <= 0x0BFF:
+                detected_lang = "ta"  # Tamil
+                break
+            elif 0x0980 <= cp <= 0x09FF:
+                detected_lang = "bn"  # Bengali
+                break
+
+        lang_base = detected_lang if detected_lang else language.split("-")[0].lower()
 
         # Fetch actual microclimate weather
         field_lat = getattr(field, "latitude", 12.5218) or 12.5218
@@ -544,7 +565,7 @@ class FarmerAIAssistant:
             "response_text": chosen_text,
             "response_audio_base64": tts_res.get("audio_base64"),
             "intent_detected": intent,
-            "language": language,
+            "language": lang_base,
             "is_simulated": tts_res.get("is_simulated", True),
             "provider": tts_res.get("provider", "SIMULATED_DEMO_TTS"),
             "grounded_data": grounded_data,

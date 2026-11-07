@@ -105,12 +105,13 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
       {/* Top Application Bar */}
       <header className="sticky top-0 z-40 bg-agri-900 border-b border-agri-800 text-white shadow-md pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-20">
+          <div className="flex items-center justify-between h-14 sm:h-20 gap-2">
             {/* Left: Mobile Menu Toggle & Brand */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 flex-shrink-0">
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl text-agri-200 hover:text-white hover:bg-agri-800 transition-colors"
+                className="lg:hidden p-2 rounded-xl text-agri-200 hover:text-white hover:bg-agri-800 transition-colors cursor-pointer"
                 aria-label="Toggle Navigation Drawer"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -140,7 +141,7 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
             <div className="hidden lg:flex items-center space-x-3 text-xs text-agri-200">
               <span className="flex items-center space-x-1.5 bg-agri-950/50 px-3 py-1.5 rounded-full border border-agri-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-semibold text-white">{farmer.name || 'Ramesh Gowda'} Farm</span>
+                <span className="font-semibold text-white">{farmer.name || 'Ramesh Gowda'}</span>
                 <span>• {farmer.district || 'Mandya'}</span>
               </span>
 
@@ -162,12 +163,13 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
             </div>
 
             {/* Right Action Buttons */}
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
               {/* Speaker Stop Button if Voice is reading */}
               {isSpeaking && (
                 <button
+                  type="button"
                   onClick={stopSpeaking}
-                  className="animate-pulse bg-amber-500 text-white px-2.5 py-1.5 rounded-xl flex items-center space-x-1 text-xs font-bold shadow-md"
+                  className="animate-pulse bg-amber-500 text-white px-2.5 py-1.5 rounded-xl flex items-center space-x-1 text-xs font-bold shadow-md cursor-pointer"
                   title="Stop audio playback"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -177,18 +179,19 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
 
               {/* Krishi Mitra Voice Quick Launch */}
               <button
+                type="button"
                 onClick={onOpenVoiceModal}
-                className="flex items-center space-x-1.5 bg-gradient-to-r from-emerald-500 to-agri-600 hover:from-emerald-400 hover:to-agri-500 text-white px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 border border-emerald-300/40"
+                className="flex items-center space-x-1.5 bg-gradient-to-r from-emerald-500 to-agri-600 hover:from-emerald-400 hover:to-agri-500 text-white px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 border border-emerald-300/40 cursor-pointer"
               >
                 <Mic className="w-4 h-4 text-white animate-bounce" />
-                <span className="hidden sm:inline">Krishi Mitra</span>
+                <span className="hidden sm:inline">{t('navVoice')}</span>
               </button>
 
               {/* Alerts Bell */}
               <Link
                 href="/alerts"
-                className="relative p-2 rounded-xl bg-agri-800/80 hover:bg-agri-700 text-agri-100 hover:text-white transition-colors border border-agri-700"
-                title="View Alerts"
+                className="relative p-2 rounded-xl bg-agri-800/80 hover:bg-agri-700 text-agri-100 hover:text-white transition-colors border border-agri-700 flex-shrink-0"
+                title={t('navAlerts')}
               >
                 <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                 {unreadAlertsCount > 0 && (
@@ -216,8 +219,9 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
                   <span className="text-lg font-black">{t('appName')}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 rounded-xl text-agri-300 hover:text-white bg-agri-900"
+                  className="p-1.5 rounded-xl text-agri-300 hover:text-white bg-agri-900 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -253,22 +257,23 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
               </div>
             </div>
 
-            <div className="pt-4 border-t border-agri-800">
+            <div className="pt-4 border-t border-agri-800 space-y-3">
               <LanguageSwitcher />
               {signedIn ? (
                 <button
+                  type="button"
                   onClick={() => { logout(); window.location.href = '/login'; }}
-                  className="mt-3 w-full min-h-[44px] rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors"
+                  className="w-full min-h-[44px] rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors cursor-pointer"
                 >
-                  Sign out ({farmer.name})
+                  {t('logout')} ({farmer.name})
                 </button>
               ) : (
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mt-3 flex min-h-[44px] items-center justify-center rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors"
+                  className="flex min-h-[44px] items-center justify-center rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors"
                 >
-                  Sign in
+                  {t('signIn')}
                 </Link>
               )}
             </div>

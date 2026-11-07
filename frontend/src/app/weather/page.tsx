@@ -83,16 +83,16 @@ export default function WeatherPage() {
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center">
                 <CloudSun className="w-6 h-6 text-amber-500 mr-2" />
-                Agro-Meteorological Forecast & Rain Guard
+                {t('weatherTitle')}
               </h1>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Mandya, Karnataka • Precision microclimate telemetry for evapotranspiration planning
+                Mandya, Karnataka • {t('appTagline')}
               </p>
             </div>
 
             <span className="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-300 flex items-center self-start sm:self-auto">
               <Info className="w-3.5 h-3.5 mr-1" />
-              Live Agro Microclimate Feed
+              {t('rainGuard')}
             </span>
           </div>
 
@@ -101,7 +101,7 @@ export default function WeatherPage() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
               <div className="space-y-2 text-center md:text-left">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
-                  Current Atmospheric State
+                  {t('weatherTitle')}
                 </span>
                 <div className="flex items-center justify-center md:justify-start space-x-4">
                   {current.condition?.toLowerCase().includes('night') ? (
@@ -123,14 +123,14 @@ export default function WeatherPage() {
                   </div>
                 </div>
                 <p className="text-xs text-agri-200/90 max-w-md pt-1">
-                  {current.description}. Daily reference evapotranspiration demand: <strong>{current.et0_evapotranspiration_mm} mm/day</strong>.
+                  {current.description}. Daily {t('evapotranspiration')}: <strong>{current.et0_evapotranspiration_mm} mm/day</strong>.
                 </p>
               </div>
 
               {/* 4 atmospheric metrics */}
               <div className="grid grid-cols-2 gap-3 w-full md:w-auto text-xs">
                 <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-agri-300 uppercase block font-bold">Relative Humidity</span>
+                  <span className="text-[10px] text-agri-300 uppercase block font-bold">{t('humidity')}</span>
                   <span className="text-lg font-black text-white flex items-center mt-0.5">
                     <Droplets className="w-4 h-4 text-sky-400 mr-1" />
                     {current.humidity_pct}%
@@ -138,7 +138,7 @@ export default function WeatherPage() {
                 </div>
 
                 <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-agri-300 uppercase block font-bold">Rainfall 24h</span>
+                  <span className="text-[10px] text-agri-300 uppercase block font-bold">{t('rainForecast')}</span>
                   <span className="text-lg font-black text-white flex items-center mt-0.5">
                     <CloudRain className="w-4 h-4 text-sky-400 mr-1" />
                     {current.rainfall_forecast_24h_mm} mm
@@ -146,7 +146,7 @@ export default function WeatherPage() {
                 </div>
 
                 <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-agri-300 uppercase block font-bold">Wind Speed</span>
+                  <span className="text-[10px] text-agri-300 uppercase block font-bold">{t('windSpeed')}</span>
                   <span className="text-lg font-black text-white flex items-center mt-0.5">
                     <Wind className="w-4 h-4 text-emerald-400 mr-1" />
                     {current.wind_speed_kmh} km/h
@@ -154,7 +154,7 @@ export default function WeatherPage() {
                 </div>
 
                 <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-agri-300 uppercase block font-bold">Solar Irradiance</span>
+                  <span className="text-[10px] text-agri-300 uppercase block font-bold">{t('solarRadiation')}</span>
                   <span className="text-lg font-black text-white flex items-center mt-0.5">
                     <Sun className="w-4 h-4 text-amber-400 mr-1" />
                     {current.solar_radiation_mj} MJ/m²
