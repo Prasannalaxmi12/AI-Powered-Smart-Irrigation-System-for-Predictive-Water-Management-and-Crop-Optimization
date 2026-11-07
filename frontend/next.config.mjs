@@ -2,11 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
-  // Support low-bandwidth environments
   compress: true,
-  experimental: {
-    cpus: 1,
-  },
   async rewrites() {
     return [
       {
