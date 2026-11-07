@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '../context/LanguageContext';
-import LanguageSwitcher from './LanguageSwitcher';
 import { 
   LayoutDashboard, 
   Layers, 
@@ -89,9 +88,6 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
             <div className="flex items-center space-x-1.5">
               <span className="text-xl font-black tracking-tight text-white">
                 {t('appName')}
-              </span>
-              <span className="text-[9px] uppercase font-bold bg-emerald-700/80 text-emerald-100 px-1.5 py-0.2 rounded-full border border-emerald-400/40">
-                AI
               </span>
             </div>
             <p className="text-[11px] text-agri-200/80 font-medium">
@@ -179,20 +175,7 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
         ))}
       </div>
 
-      {/* Footer: Quick Voice Trigger & Language Switcher */}
-      <div className="p-4 border-t border-agri-800/80 bg-agri-900/60 space-y-2.5">
-        <button
-          onClick={onOpenVoiceModal}
-          className="w-full bg-gradient-to-r from-emerald-600 to-agri-700 hover:from-emerald-500 hover:to-agri-600 text-white py-2 px-3 rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center space-x-2 border border-emerald-400/30 active:scale-95"
-        >
-          <Mic className="w-4 h-4 text-amber-300 animate-bounce" />
-          <span>Ask Krishi Mitra</span>
-        </button>
 
-        <div className="flex justify-center">
-          <LanguageSwitcher />
-        </div>
-      </div>
     </aside>
   );
 }

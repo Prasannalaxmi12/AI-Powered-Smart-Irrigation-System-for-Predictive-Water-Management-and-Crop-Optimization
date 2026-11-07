@@ -80,6 +80,10 @@ export default function VoiceAssistantPage() {
       ? "ನಮಸ್ಕಾರ ರಮೇಶ್ ಅವರೇ! ನಾನು ಕೃಷಿ ಮಿತ್ರ, ನಿಮ್ಮ ಎಐ ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ ಸಹಾಯಕ. ಹೊಲದ ತೇವಾಂಶ, ಮಳೆ ಮುನ್ಸೂಚನೆ, ಅಥವಾ ನೀರಾವರಿ ವೇಳಾಪಟ್ಟಿಯ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಿ."
       : language === 'hi'
       ? "नमस्ते रमेश जी! मैं कृषि मित्र हूँ, आपका एआई स्मार्ट सिंचाई सहायक। मुझसे खेत में पानी, बारिश के अनुमान या सिंचाई समय के बारे में पूछें।"
+      : language === 'te'
+      ? "నమస్కారం రమేష్ గారూ! నేను కృషి మిత్ర, మీ ఏఐ స్మార్ట్ సాగునీటి సహాయకుడిని. పొలం తేమ, వర్ష సూచన లేదా సాగునీటి షెడ్యూల్ గురించి నన్ను అడగండి."
+      : language === 'ta'
+      ? "வணக்கம் ரமேஷ் அவர்களே! நான் கிருஷி மித்ரா, உங்கள் AI ஸ்மார்ட் பாசன உதவியாளர். மண் ஈரப்பதம், மழை முன்னறிவிப்பு அல்லது பாசன அட்டவணை பற்றி என்னிடம் கேளுங்கள்."
       : "Namaste Farmer! I am Krishi Mitra, your Smart Irrigation AI Assistant. Ask me if your crop needs water, today's rain forecast, or how much water to apply.";
 
     setMessages([
@@ -96,13 +100,42 @@ export default function VoiceAssistantPage() {
     api.getSuggestedQueries(language)
       .then(setSuggestions)
       .catch(() => {
-        setSuggestions([
-          { label: "Should I water my crop today?", query: "Should I water my crop today?" },
-          { label: "How much water does my field need?", query: "How much water does my field need?" },
-          { label: "Will it rain today?", query: "Will it rain today?" },
-          { label: "Why is my field showing a warning?", query: "Why is my field showing a warning?" },
-          { label: "When should I irrigate next?", query: "When should I irrigate next?" }
-        ]);
+        if (language === 'te') {
+          setSuggestions([
+            { label: "ఈ రోజు పంటకు నీరు పెట్టాలా?", query: "ఈ రోజు పంటకు నీరు పెట్టాలా?" },
+            { label: "పొలానికి ఎంత నీరు అవసరం?", query: "పొలానికి ఎంత నీరు అవసరం?" },
+            { label: "ఈ రోజు వర్షం పడుతుందా?", query: "ఈ రోజు వర్షం పడుతుందా?" },
+            { label: "పొలంలో ఏవైనా సమస్యలు ఉన్నాయా?", query: "పొలంలో ఏవైనా సమస్యలు ఉన్నాయా?" },
+            { label: "తదుపరి సాగునీరు ఎప్పుడు?", query: "తదుపరి సాగునీరు ఎప్పుడు?" },
+            { label: "సాగునీటి మోటార్ ఆన్ చేయండి", query: "సాగునీటి మోటార్ ఆన్ చేయండి" }
+          ]);
+        } else if (language === 'hi') {
+          setSuggestions([
+            { label: "क्या आज खेत में पानी देना चाहिए?", query: "क्या आज खेत में पानी देना चाहिए?" },
+            { label: "खेत को कितने पानी की जरूरत है?", query: "खेत को कितने पानी की जरूरत है?" },
+            { label: "क्या आज बारिश होगी?", query: "क्या आज बारिश होगी?" },
+            { label: "खेत में कोई चेतावनी या समस्या है क्या?", query: "खेत में कोई चेतावनी या समस्या है क्या?" },
+            { label: "अगली सिंचाई कब करनी है?", query: "अगली सिंचाई कब करनी है?" },
+            { label: "पानी की मोटर चालू करो", query: "पानी की मोटर चालू करो" }
+          ]);
+        } else if (language === 'kn') {
+          setSuggestions([
+            { label: "ಇಂದು ಹೊಲಕ್ಕೆ ನೀರು ಬೇಕೆ?", query: "ಇಂದು ಹೊಲಕ್ಕೆ ನೀರು ಬೇಕೆ?" },
+            { label: "ನನ್ನ ಹೊಲಕ್ಕೆ ಎಷ್ಟು ನೀರು ಬೇಕು?", query: "ನನ್ನ ಹೊಲಕ್ಕೆ ಎಷ್ಟು ನೀರು ಬೇಕು?" },
+            { label: "ಇಂದು ಮಳೆ ಬರುತ್ತದೆಯೇ?", query: "ಇಂದು ಮಳೆ ಬರುತ್ತದೆಯೇ?" },
+            { label: "ಹೊಲದಲ್ಲಿ ಯಾವುದೇ ಎಚ್ಚರಿಕೆ ಇದೆಯೇ?", query: "ಹೊಲದಲ್ಲಿ ಯಾವುದೇ ಎಚ್ಚರಿಕೆ ಇದೆಯೇ?" },
+            { label: "ಮುಂದಿನ ನೀರಾವರಿ ಯಾವಾಗ?", query: "ಮುಂದಿನ ನೀರಾವರಿ ಯಾವಾಗ?" },
+            { label: "ನೀರಾವರಿ ಮೋಟಾರ್ ಆನ್ ಮಾಡಿ", query: "ನೀರಾವರಿ ಮೋಟಾರ್ ಆನ್ ಮಾಡಿ" }
+          ]);
+        } else {
+          setSuggestions([
+            { label: "Should I water my crop today?", query: "Should I water my crop today?" },
+            { label: "How much water does my field need?", query: "How much water does my field need?" },
+            { label: "Will it rain today?", query: "Will it rain today?" },
+            { label: "Why is my field showing a warning?", query: "Why is my field showing a warning?" },
+            { label: "When should I irrigate next?", query: "When should I irrigate next?" }
+          ]);
+        }
       });
   }, [language]);
 
@@ -173,6 +206,10 @@ export default function VoiceAssistantPage() {
           ? "ಕ್ಷಮಿಸಿ, ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ."
           : language === 'hi'
           ? "क्षमा करें, जानकारी लोड नहीं हो सकी। कृपया पुनः प्रयास करें।"
+          : language === 'te'
+          ? "క్షమించండి, సమాచారం పొందడం సాధ్యపడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి."
+          : language === 'ta'
+          ? "மன்னிக்கவும், தகவலைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
           : "Sorry, could not connect to irrigation telemetry. Please try again.",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         is_simulated: true
@@ -202,6 +239,8 @@ export default function VoiceAssistantPage() {
           ? "ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ."
           : language === 'hi'
           ? "आपके ब्राउज़र में आवाज पहचान उपलब्ध नहीं है। कृपया नीचे लिखकर प्रश्न पूछें।"
+          : language === 'te'
+          ? "మీ బ్రౌజర్‌లో వాయిస్ రికగ్నిషన్ అందుబాటులో లేదు. దయచేసి క్రింద టైప్ చేయండి."
           : "Browser speech recognition is not supported on this device. Please use text input below."
       );
       inputRef.current?.focus();
@@ -234,6 +273,8 @@ export default function VoiceAssistantPage() {
               ? "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಮೈಕ್ ಆನ್ ಮಾಡಿ."
               : language === 'hi'
               ? "माइक्रोफ़ोन की अनुमति अस्वीकृत है। कृपया ब्राउज़र में माइक की अनुमति दें।"
+              : language === 'te'
+              ? "మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. దయచేసి బ్రౌజర్ సెట్టింగ్స్‌లో మైక్ ఆన్ చేయండి."
               : "Microphone permission was denied. Please allow microphone access or type your question."
           );
         } else if (event.error === 'no-speech') {

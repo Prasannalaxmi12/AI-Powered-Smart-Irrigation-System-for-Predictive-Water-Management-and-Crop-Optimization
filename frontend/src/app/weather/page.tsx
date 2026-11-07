@@ -19,6 +19,8 @@ import {
 import { 
   CloudSun, 
   Sun, 
+  Sunset, 
+  Moon, 
   CloudRain, 
   Thermometer, 
   Droplets, 
@@ -102,7 +104,15 @@ export default function WeatherPage() {
                   Current Atmospheric State
                 </span>
                 <div className="flex items-center justify-center md:justify-start space-x-4">
-                  <Sun className="w-14 h-14 text-amber-400 animate-spin" style={{ animationDuration: '40s' }} />
+                  {current.condition?.toLowerCase().includes('night') ? (
+                    <Moon className="w-14 h-14 text-indigo-300 animate-pulse" />
+                  ) : current.condition?.toLowerCase().includes('evening') ? (
+                    <Sunset className="w-14 h-14 text-amber-400" />
+                  ) : current.condition?.toLowerCase().includes('rain') ? (
+                    <CloudRain className="w-14 h-14 text-sky-400" />
+                  ) : (
+                    <Sun className="w-14 h-14 text-amber-400 animate-spin" style={{ animationDuration: '40s' }} />
+                  )}
                   <div>
                     <div className="text-5xl font-black text-white tracking-tight">
                       {current.temperature_c}°C

@@ -5,6 +5,8 @@ import { WeatherData } from '../lib/types';
 import { useLanguage } from '../context/LanguageContext';
 import { 
   Sun, 
+  Sunset, 
+  Moon, 
   CloudRain, 
   CloudSun, 
   Wind, 
@@ -118,6 +120,10 @@ export default function WeatherWidget({ weather }: WeatherWidgetProps) {
               <span className="text-xs font-bold text-white mb-1">{f.day_name}</span>
               {f.rainfall_mm > 5 ? (
                 <CloudRain className="w-5 h-5 text-sky-300 my-1 animate-pulse" />
+              ) : f.condition?.toLowerCase().includes('night') ? (
+                <Moon className="w-5 h-5 text-indigo-300 my-1" />
+              ) : f.condition?.toLowerCase().includes('evening') ? (
+                <Sunset className="w-5 h-5 text-amber-400 my-1" />
               ) : (
                 <Sun className="w-5 h-5 text-amber-300 my-1" />
               )}

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../lib/api';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '../context/LanguageContext';
@@ -19,6 +20,8 @@ import {
   X,
   Sliders,
   CloudSun,
+  Sunset,
+  Moon,
   FileText,
   Settings,
   Info,
@@ -34,6 +37,46 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
   const pathname = usePathname();
   const { t, isSpeaking, stopSpeaking } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [weatherDisplay, setWeatherDisplay] = useState<{
+    temp: number;
+    condition: string;
+    isNight: boolean;
+    isEvening: boolean;
+  }>(() => {
+    const hour = typeof window !== 'undefined' ? new Date().getHours() : 18;
+    const isNight = hour >= 20 || hour < 6;
+    const isEvening = hour >= 17 && hour < 20;
+    return {
+      temp: isNight ? 23 : isEvening ? 27 : 31,
+      condition: isNight ? 'Clear Night' : isEvening ? 'Partly Cloudy' : 'Sunny',
+      isNight,
+      isEvening
+    };
+  });
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    const isNight = hour >= 20 || hour < 6;
+    const isEvening = hour >= 17 && hour < 20;
+
+    api.getWeather().then((data) => {
+      if (data?.current) {
+        setWeatherDisplay({
+          temp: Math.round(data.current.temperature_c),
+          condition: data.current.condition,
+          isNight,
+          isEvening
+        });
+      }
+    }).catch(() => {
+      setWeatherDisplay({
+        temp: isNight ? 23 : isEvening ? 27 : 31,
+        condition: isNight ? 'Clear Night' : isEvening ? 'Partly Cloudy' : 'Sunny',
+        isNight,
+        isEvening
+      });
+    });
+  }, []);
 
   // Mobile Bottom Bar Primary Tabs
   const bottomNavItems = [
@@ -88,9 +131,6 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
                     <span className="text-xl sm:text-2xl font-black tracking-tight text-white">
                       {t('appName')}
                     </span>
-                    <span className="text-[10px] uppercase font-bold bg-agri-700/80 text-agri-100 px-1.5 py-0.5 rounded-full border border-agri-400/40">
-                      PWA
-                    </span>
                   </div>
                   <span className="text-xs text-agri-200/90 hidden sm:inline font-medium">
                     {t('farmLocation')}
@@ -109,10 +149,17 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
 
               <Link
                 href="/weather"
-                className="hover:text-white flex items-center space-x-1 transition-colors"
+                className="hover:text-white flex items-center space-x-1.5 transition-colors bg-agri-950/40 px-2.5 py-1 rounded-full border border-agri-800/80"
+                title="View precision microclimate forecast"
               >
-                <CloudSun className="w-4 h-4 text-amber-300" />
-                <span>31°C Sunny</span>
+                {weatherDisplay.isNight ? (
+                  <Moon className="w-4 h-4 text-indigo-300 animate-pulse" />
+                ) : weatherDisplay.isEvening ? (
+                  <Sunset className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <CloudSun className="w-4 h-4 text-amber-300" />
+                )}
+                <span>{weatherDisplay.temp}°C {weatherDisplay.condition}</span>
               </Link>
             </div>
 
