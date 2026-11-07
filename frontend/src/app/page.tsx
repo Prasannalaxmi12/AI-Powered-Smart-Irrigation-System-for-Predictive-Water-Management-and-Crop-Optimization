@@ -202,14 +202,14 @@ export default function DashboardPage() {
                 className="flex items-center space-x-2 bg-gradient-to-r from-emerald-600 to-agri-700 hover:from-emerald-700 hover:to-agri-800 text-white px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-md active:scale-95 transition-all"
               >
                 <Mic className="w-4 h-4 text-amber-300 animate-pulse" />
-                <span>Ask Krishi Mitra</span>
+                <span>{t('navVoice')}</span>
               </button>
 
               <button
                 onClick={handleManualRefresh}
                 disabled={refreshing}
                 className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl transition-all border border-slate-200 shadow-2xs"
-                title="Refresh farm telemetry"
+                title={t('refresh')}
               >
                 <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-agri-600' : ''}`} />
               </button>
@@ -228,12 +228,12 @@ export default function DashboardPage() {
             <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-slate-600 uppercase">
-                  Fields & Crops
+                  {t('navFields')}
                 </span>
                 <Layers className="w-4 h-4 text-emerald-600" />
               </div>
               <div className="text-2xl sm:text-3xl font-black text-slate-900">
-                {totalFieldsCount} <span className="text-sm font-bold text-slate-500">Fields</span>
+                {totalFieldsCount} <span className="text-sm font-bold text-slate-500">{t('navFields')}</span>
               </div>
               <div className="text-xs font-semibold text-agri-700 mt-1 truncate">
                 {uniqueCrops.slice(0, 3).join(', ')}
@@ -244,7 +244,7 @@ export default function DashboardPage() {
             <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-slate-600 uppercase">
-                  Avg Soil Moisture
+                  {t('moistureLevel')}
                 </span>
                 <Droplet className="w-4 h-4 text-sky-500" fill="#0ea5e9" />
               </div>
@@ -253,7 +253,7 @@ export default function DashboardPage() {
                 <span className="text-sm font-bold text-slate-500 ml-0.5">%</span>
               </div>
               <div className="text-xs font-bold text-red-600 mt-1 truncate">
-                {lowestField ? `${lowestField.crop_type}: ${lowestField.latest_moisture}% (Needs water)` : 'Balanced'}
+                {lowestField ? `${lowestField.crop_type}: ${lowestField.latest_moisture}% (${t('criticalDry')})` : t('allCaughtUp')}
               </div>
             </div>
 
@@ -261,16 +261,16 @@ export default function DashboardPage() {
             <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-slate-600 uppercase">
-                  Water Used Today
+                  {t('waterSavingsTitle')}
                 </span>
                 <TrendingUp className="w-4 h-4 text-sky-600" />
               </div>
               <div className="text-2xl sm:text-3xl font-black text-slate-900">
                 {waterConsumedToday.toLocaleString()}
-                <span className="text-sm font-bold text-slate-500 ml-0.5">L</span>
+                <span className="text-sm font-bold text-slate-500 ml-0.5">{t('litersUnit')}</span>
               </div>
               <div className="text-xs font-bold text-emerald-600 mt-1">
-                ↓ 38% less than flood irrigation
+                ↓ 38% {t('waterSavedEst')}
               </div>
             </div>
 
@@ -278,7 +278,7 @@ export default function DashboardPage() {
             <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-slate-600 uppercase">
-                  Next Irrigation
+                  {t('navSchedule')}
                 </span>
                 <Clock className="w-4 h-4 text-amber-500" />
               </div>
@@ -300,7 +300,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-black text-slate-900">
-                    Daily AI Irrigation Recommendations
+                    {t('aiAdvisory')}
                   </h3>
                   <span className="text-xs text-agri-700 font-medium">
                     Random Forest Multi-Target Pipeline (FAO-56 Penman-Monteith Baseline • 98.1% Accuracy)
