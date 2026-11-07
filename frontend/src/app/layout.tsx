@@ -33,12 +33,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="kn">
+    <html lang="kn" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
-      <body className="font-sans antialiased bg-slate-50 text-slate-900 pb-20 md:pb-8 selection:bg-emerald-200">
+      <body className="font-sans antialiased bg-slate-50 text-slate-900 pb-20 md:pb-8 selection:bg-emerald-200" suppressHydrationWarning>
         <LanguageProvider>
           <OfflineBanner />
           {children}

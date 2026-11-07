@@ -323,7 +323,7 @@ export default function AlertsPage() {
                         </div>
 
                         {isResolved && alert.resolved_at && (
-                          <div className="text-[11px] text-emerald-700 font-semibold pt-1 flex items-center space-x-1">
+                          <div className="text-[11px] text-emerald-700 font-semibold pt-1 flex items-center space-x-1" suppressHydrationWarning>
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Resolved on {new Date(alert.resolved_at).toLocaleString()} by {alert.resolved_by || 'Farmer'}</span>
                           </div>
@@ -333,7 +333,7 @@ export default function AlertsPage() {
 
                     {/* Actions */}
                     <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 pt-2 sm:pt-0 border-t sm:border-0 border-slate-100">
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-400" suppressHydrationWarning>
                         {new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })}
                       </span>
 

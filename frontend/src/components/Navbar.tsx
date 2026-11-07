@@ -42,16 +42,11 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
     condition: string;
     isNight: boolean;
     isEvening: boolean;
-  }>(() => {
-    const hour = typeof window !== 'undefined' ? new Date().getHours() : 18;
-    const isNight = hour >= 20 || hour < 6;
-    const isEvening = hour >= 17 && hour < 20;
-    return {
-      temp: isNight ? 23 : isEvening ? 27 : 31,
-      condition: isNight ? 'Clear Night' : isEvening ? 'Partly Cloudy' : 'Sunny',
-      isNight,
-      isEvening
-    };
+  }>({
+    temp: 28,
+    condition: 'Partly Cloudy',
+    isNight: false,
+    isEvening: false
   });
 
   useEffect(() => {
@@ -149,6 +144,7 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
 
               <Link
                 href="/weather"
+                suppressHydrationWarning
                 className="hover:text-white flex items-center space-x-1.5 transition-colors bg-agri-950/40 px-2.5 py-1 rounded-full border border-agri-800/80"
                 title="View precision microclimate forecast"
               >

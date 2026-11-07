@@ -172,7 +172,7 @@ export default function DashboardPage() {
                 <p className="text-xs text-slate-500 font-medium mt-0.5 flex flex-wrap items-center gap-1.5">
                   <span>{t('farmLocation')} • 8.8 {t('acres')} total</span>
                   <span>•</span>
-                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60" suppressHydrationWarning>
                     Last sensor update: {fields[0]?.last_sensor_update_relative || 'Just now'}
                   </span>
                 </p>
