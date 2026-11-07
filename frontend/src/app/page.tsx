@@ -48,8 +48,159 @@ import {
   Calendar
 } from 'lucide-react';
 
+const DASHBOARD_STRINGS: Record<string, {
+  systemActive: string;
+  lastSensorUpdate: string;
+  aiPipelineDesc: string;
+  earlyMorningBadge: string;
+  recCard1Title: string;
+  recCard1Desc: string;
+  recCard1Status: string;
+  recCard2Title: string;
+  recCard2Desc: string;
+  recCard2Status: string;
+  recCard3Title: string;
+  recCard3Desc: string;
+  recCard3Status: string;
+  explainAi: string;
+  fieldHealthTitle: string;
+  fieldHealthSubtitle: string;
+  usageChartTitle: string;
+  usageChartSubtitle: string;
+  legendFlood: string;
+  legendAi: string;
+  legendSaved: string;
+}> = {
+  kn: {
+    systemActive: "ವ್ಯವಸ್ಥೆ ಸಕ್ರಿಯವಾಗಿದೆ",
+    lastSensorUpdate: "ಕಳೆದ ಸಂವೇದಕ ನವೀಕರಣ: ಇದೀಗ",
+    aiPipelineDesc: "ರಾಂಡಮ್ ಫಾರೆಸ್ಟ್ ಎಐ ವ್ಯವಸ್ಥೆ (FAO-56 ಪೆನ್ಮನ್-ಮಾಂಟೀತ್ ಸೂತ್ರ • 98.1% ನಿಖರತೆ)",
+    earlyMorningBadge: "ಮುಂಜಾನೆಯ ನೀರಾವರಿ ಕಿಟಕಿ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ",
+    recCard1Title: "1. ಉತ್ತರ ಪಾರ್ಸೆಲ್ (ಟೊಮ್ಯಾಟೊ - ಹೂಬಿಡುವ ಹಂತ)",
+    recCard1Desc: "ಮಣ್ಣಿನ ತೇವಾಂಶವು 16.8% ಕ್ಕೆ ಇಳಿದಿದೆ. ಹೂವು ಉದುರುವುದನ್ನು ತಡೆಯಲು ಬೆಳಗ್ಗೆ 06:00 ರಿಂದ 06:45 ರೊಳಗೆ 11,500 ಲೀಟರ್ ನೀರುಣಿಸಲು ಎಐ ಶಿಫಾರಸು ಮಾಡುತ್ತದೆ.",
+    recCard1Status: "ಸ್ಥಿತಿ: ತುರ್ತು ಆದ್ಯತೆ",
+    recCard2Title: "2. ಪೂರ್ವ ಕಾಲುವೆ (ಭತ್ತ - ಪರ್ಯಾಯ ನೀರಾವರಿ)",
+    recCard2Desc: "ಮಣ್ಣಿನ ತೇವಾಂಶವು 36.1% ಸಮೃದ್ಧವಾಗಿದೆ. ಬುಧವಾರ ಬರಲಿರುವ 18 ಮಿ.ಮೀ ಮಳೆಯ ಕಾರಣ ರೇನ್ ಗಾರ್ಡ್ ನೀರಾವರಿಯನ್ನು ಮುಂದೂಡಿದೆ.",
+    recCard2Status: "ಸ್ಥಿತಿ: ರೇನ್ ಗಾರ್ಡ್ ನೀರು ಉಳಿಸುತ್ತಿದೆ",
+    recCard3Title: "3. ದಕ್ಷಿಣ ಸಾಲು (ಜೋಳ - ಆರಂಭಿಕ ಹಂತ)",
+    recCard3Desc: "ತೇವಾಂಶವು 20.6% ರಷ್ಟಿದ್ದು ಸ್ಥಿರವಾಗಿದೆ. ಇಂದು ಬೆಳಗ್ಗೆ 35 ನಿಮಿಷಗಳ ಸಿಂಪಡಣೆ ನೀರಾವರಿ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+    recCard3Status: "ಸ್ಥಿತಿ: ಅತ್ಯುತ್ತಮ ಬೆಳವಣಿಗೆ",
+    explainAi: "ಎಐ ನಿರ್ಧಾರ ವಿವರಣೆ",
+    fieldHealthTitle: "ಹೊಲಗಳ ಆರೋಗ್ಯ ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ನಿಯಂತ್ರಣಗಳು",
+    fieldHealthSubtitle: "ಸ್ಮಾರ್ಟ್ ಪಂಪ್ ನಿಯಂತ್ರಣದೊಂದಿಗೆ (ಆನ್, ಆಫ್, ಆಟೋ) ನಿರಂತರ ಬೇರು-ಮಟ್ಟದ ತೇವಾಂಶ ಮಾಹಿತಿ",
+    usageChartTitle: "ವಾರದ ನೀರಿನ ಬಳಕೆ ಮತ್ತು ಉಳಿತಾಯ ಪ್ರವೃತ್ತಿ",
+    usageChartSubtitle: "ಸಾಂಪ್ರದಾಯಿಕ ಕಾಲುವೆ ನೀರಾವರಿಗೆ ಹೋಲಿಸಿದರೆ ಎಐ ಹನಿ ನೀರಾವರಿ ಉಳಿತಾಯ",
+    legendFlood: "ಸಾಂಪ್ರದಾಯಿಕ ಕಾಲುವೆ ನೀರಾವರಿ (ಲೀ)",
+    legendAi: "ಎಐ ನಿಖರ ನೀರಾವರಿ (ಲೀ)",
+    legendSaved: "ಉಳಿಸಿದ ನೀರು (ಲೀ)",
+  },
+  te: {
+    systemActive: "సిస్టమ్ సక్రియంగా ఉంది",
+    lastSensorUpdate: "చివరి సెన్సార్ అప్‌డేట్: ఇప్పుడే",
+    aiPipelineDesc: "రాండమ్ ఫారెస్ట్ ఏఐ పైప్‌లైన్ (FAO-56 పెన్మాన్-మాంటీత్ ప్రమాణం • 98.1% ఖచ్చితత్వం)",
+    earlyMorningBadge: "తెల్లవారుజామున నీరందించడం శ్రేయస్కరం",
+    recCard1Title: "1. ఉత్తర పార్సెల్ (టొమాటో - పూత దశ)",
+    recCard1Desc: "నేల తేమ 16.8% కి తగ్గింది. పూత రాలకుండా నిరోధించడానికి ఉదయం 06:00 నుండి 06:45 మధ్య 11,500 లీటర్ల నీరు అందించాలని ఏఐ సిఫార్సు చేస్తోంది.",
+    recCard1Status: "స్థితి: అధిక ప్రాధాన్యత",
+    recCard2Title: "2. తూర్పు కాలువ (వరి - ప్రత్యామ్నాయ తడి)",
+    recCard2Desc: "నేల తేమ 36.1% వద్ద అనుకూలంగా ఉంది. బుధవారం రాబోయే 18 మి.మీ వర్షం కారణంగా రెయిన్ గార్డ్ సాగునీటిని వాయిదా వేసింది.",
+    recCard2Status: "స్థితి: రెయిన్ గార్డ్ నీటిని ఆదా చేస్తోంది",
+    recCard3Title: "3. దక్షిణ గట్టు (మొక్కజొన్న - ప్రారంభ దశ)",
+    recCard3Desc: "తేమ 20.6% వద్ద స్థిరంగా ఉంది. ఈ ఉదయం 35 నిమిషాల స్ప్రింక్లర్ నిర్వహణ చక్రం పూర్తయింది.",
+    recCard3Status: "స్థితి: అనుకూలమైన పెరుగుదల",
+    explainAi: "ఏఐ నిర్ణయ వివరణ",
+    fieldHealthTitle: "పొలాల ఆరోగ్య కార్డులు & రిమోట్ కంట్రోల్స్",
+    fieldHealthSubtitle: "స్మార్ట్ మోటార్ పంప్ నియంత్రణలతో (ఆన్, ఆఫ్, ఆటో) నిరంతర వేరు-మండల నేల తేమ వివరాలు",
+    usageChartTitle: "వారపు నీటి వినియోగం & పొదుపు పోకడలు",
+    usageChartSubtitle: "సాంప్రదాయ ముంపు సాగునీటితో పోల్చితే ఏఐ బిందు/స్ప్రింక్లర్ ఖచ్చితత్వ పొదుపు",
+    legendFlood: "సాంప్రదాయ ముంపు నీటిపారుదల (లీ)",
+    legendAi: "ఏఐ ఖచ్చితత్వ వినియోగం (లీ)",
+    legendSaved: "ఆదా చేసిన నీరు (లీ)",
+  },
+  hi: {
+    systemActive: "प्रणाली सक्रिय है",
+    lastSensorUpdate: "अंतिम सेंसर अपडेट: अभी",
+    aiPipelineDesc: "रैंडम फॉरेस्ट एआई मॉडल (FAO-56 पेनमैन-मोंटीथ मानक • 98.1% सटीकता)",
+    earlyMorningBadge: "सुबह के समय सिंचाई की सिफारिश",
+    recCard1Title: "1. उत्तर पार्सल (टमाटर - फूल आने की अवस्था)",
+    recCard1Desc: "मिट्टी की नमी घटकर 16.8% हो गई है। फूलों को गिरने से रोकने के लिए सुबह 06:00 से 06:45 के बीच 11,500 लीटर पानी देने की एआई सलाह देता है।",
+    recCard1Status: "स्थिति: उच्च प्राथमिकता",
+    recCard2Title: "2. पूर्वी नहर (धान - आल्टरनेट वेटिंग)",
+    recCard2Desc: "मिट्टी की नमी 36.1% पर पर्याप्त है। बुधवार को 18 मिमी बारिश के पूर्वानुमान के कारण रेन गार्ड ने सिंचाई स्थगित कर दी है।",
+    recCard2Status: "स्थिति: रेन गार्ड पानी बचा रहा है",
+    recCard3Title: "3. दक्षिणी मेढ़ (मक्का - प्रारंभिक)",
+    recCard3Desc: "नमी 20.6% पर स्थिर है। आज सुबह 35 मिनट का फव्वारा सिंचाई चक्र पूरा हुआ।",
+    recCard3Status: "स्थिति: इष्टतम विकास अवस्था",
+    explainAi: "एआई निर्णय व्याख्या",
+    fieldHealthTitle: "खेत स्वास्थ्य कार्ड और रिमोट कंट्रोल",
+    fieldHealthSubtitle: "स्मार्ट पंप नियंत्रण (चालू, बंद, ऑटो) के साथ निरंतर जड़-क्षेत्र मिट्टी की नमी",
+    usageChartTitle: "साप्ताहिक जल उपयोग और बचत रुझान",
+    usageChartSubtitle: "पारंपरिक बाढ़ सिंचाई की तुलना में एआई ड्रिप/स्प्रिंकलर बचत",
+    legendFlood: "पारंपरिक बाढ़ सिंचाई (लीटर)",
+    legendAi: "एआई सटीक सिंचाई (लीटर)",
+    legendSaved: "बचाया गया पानी (लीटर)",
+  },
+  ta: {
+    systemActive: "அமைப்பு செயலில் உள்ளது",
+    lastSensorUpdate: "கடைசி சென்சார் புதுப்பிப்பு: சற்று முன்",
+    aiPipelineDesc: "ரேண்டம் ஃபாரஸ்ட் AI மாதிரி (FAO-56 பென்மேன்-மாண்டீத் • 98.1% துல்லியம்)",
+    earlyMorningBadge: "அதிகாலை பாசன நேரம் பரிந்துரைக்கப்படுகிறது",
+    recCard1Title: "1. வடக்கு பார்சல் (தக்காளி - பூக்கும் நிலை)",
+    recCard1Desc: "மண் ஈரப்பதம் 16.8% ஆக குறைந்துள்ளது. பூ உதிர்வதைத் தடுக்க காலை 06:00 முதல் 06:45 வரை 11,500 லிட்டர் தண்ணீர் பாய்ச்ச AI பரிந்துரைக்கிறது.",
+    recCard1Status: "நிலை: உயர் முன்னுரிமை",
+    recCard2Title: "2. கிழக்கு கால்வாய் (நெல் - மாற்று பாசனம்)",
+    recCard2Desc: "மண் ஈரப்பதம் 36.1% ஆக ஆரோக்கியமாக உள்ளது. புதன்கிழமை வரவிருக்கும் 18 மிமீ மழை காரணமாக ரெயின் கார்டு பாசனத்தை ஒத்திவைத்துள்ளது.",
+    recCard2Status: "நிலை: ரெயின் கார்டு தண்ணீரை சேமிக்கிறது",
+    recCard3Title: "3. தெற்கு பகுதி (மக்காச்சோளம் - ஆரம்ப நிலை)",
+    recCard3Desc: "ஈரப்பதம் 20.6% ஆக சீராக உள்ளது. இன்று காலை 35 நிமிட தெளிப்பு பாசன சுழற்சி முடிந்தது.",
+    recCard3Status: "நிலை: உகந்த வளர்ச்சி நிலை",
+    explainAi: "AI முடிவை விளக்குக",
+    fieldHealthTitle: "நில ஆரோக்கிய அட்டைகள் & கட்டுப்பாடுகள்",
+    fieldHealthSubtitle: "ஸ்மார்ட் பம்ப் கட்டுப்பாடுகளுடன் (ஆன், ஆஃப், ஆட்டோ) தொடர்ச்சியான வேர்-மண்டல மண் ஈரப்பதம்",
+    usageChartTitle: "வாராந்திர நீர் பயன்பாடு & சேமிப்பு போக்குகள்",
+    usageChartSubtitle: "பாரம்பரிய வெள்ளப் பாசனத்துடன் ஒப்பிடும்போது AI சொட்டுநீர் பாசன சேமிப்பு",
+    legendFlood: "பாரம்பரிய வெள்ள பாசனம் (லி)",
+    legendAi: "AI துல்லிய பாசனம் (லி)",
+    legendSaved: "சேமிக்கப்பட்ட நீர் (லி)",
+  },
+  en: {
+    systemActive: "System Active",
+    lastSensorUpdate: "Last sensor update: Just now",
+    aiPipelineDesc: "Random Forest Multi-Target Pipeline (FAO-56 Penman-Monteith Baseline • 98.1% Accuracy)",
+    earlyMorningBadge: "Early Morning Window Recommended",
+    recCard1Title: "1. North Parcel (Tomato - Flowering)",
+    recCard1Desc: "Soil moisture is depleted to 16.8%. AI recommends 11,500 L between 06:00 AM and 06:45 AM to avoid blossom end rot.",
+    recCard1Status: "Status: High Priority",
+    recCard2Title: "2. East Canal (Paddy - Alternate Wetting)",
+    recCard2Desc: "Standing soil moisture is healthy at 36.1%. Rain Guard has deferred Wednesday cycle due to upcoming 18mm monsoon shower.",
+    recCard2Status: "Status: Rain Guard Conserving Water",
+    recCard3Title: "3. South Ridge (Maize - Initial)",
+    recCard3Desc: "Moisture is stable at 20.6%. 35-minute sprinkler maintenance cycle completed this morning.",
+    recCard3Status: "Status: Optimal Growth Condition",
+    explainAi: "Explain AI Decision",
+    fieldHealthTitle: "Field Health Cards & Remote Controls",
+    fieldHealthSubtitle: "Continuous root-zone soil telemetry with smart pump toggles (ON, OFF, AUTO)",
+    usageChartTitle: "Weekly Water Usage & Conservation Trends",
+    usageChartSubtitle: "Precision AI Drip/Sprinkler volume vs Traditional Flood Irrigation baseline",
+    legendFlood: "Traditional Flood Irrigation (L)",
+    legendAi: "AI Precision Applied (L)",
+    legendSaved: "Water Conserved (L)",
+  }
+};
+
+const CROP_TRANSLATIONS: Record<string, Record<string, string>> = {
+  Tomato: { kn: 'ಟೊಮ್ಯಾಟೊ', te: 'టొమాటో', hi: 'टमाटर', ta: 'தக்காளி', en: 'Tomato' },
+  'Rice (Paddy)': { kn: 'ಭತ್ತ', te: 'వరి', hi: 'धान', ta: 'நெல்', en: 'Rice (Paddy)' },
+  Rice: { kn: 'ಭತ್ತ', te: 'వరి', hi: 'धान', ta: 'நெல்', en: 'Rice' },
+  Paddy: { kn: 'ಭತ್ತ', te: 'వరి', hi: 'धान', ta: 'நெல்', en: 'Paddy' },
+  'Maize (Corn)': { kn: 'ಜೋಳ', te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', en: 'Maize (Corn)' },
+  Maize: { kn: 'ಜೋಳ', te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', en: 'Maize' },
+  Sugarcane: { kn: 'ಕಬ್ಬು', te: 'చెరకు', hi: 'गन्ना', ta: 'கரும்பு', en: 'Sugarcane' },
+};
+
 export default function DashboardPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ds = DASHBOARD_STRINGS[language] || DASHBOARD_STRINGS.en;
   const { farmer } = useFarmer();
 
   const [fields, setFields] = useState<FieldItem[]>([]);
@@ -182,14 +333,14 @@ export default function DashboardPage() {
                     {personalGreeting(t('welcomeFarmer'), farmer.name)}
                   </h1>
                   <span className="hidden sm:inline bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold">
-                    System Active
+                    {ds.systemActive}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-medium mt-0.5 flex flex-wrap items-center gap-1.5">
                   <span>{farmer.district || 'Mandya'}, {farmer.state || 'Karnataka'} • {farmer.acres || 8.8} {t('acres')} total</span>
                   <span>•</span>
                   <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60" suppressHydrationWarning>
-                    Last sensor update: {fields[0]?.last_sensor_update_relative || 'Just now'}
+                    {ds.lastSensorUpdate}
                   </span>
                 </p>
               </div>
@@ -236,7 +387,7 @@ export default function DashboardPage() {
                 {totalFieldsCount} <span className="text-sm font-bold text-slate-500">{t('navFields')}</span>
               </div>
               <div className="text-xs font-semibold text-agri-700 mt-1 truncate">
-                {uniqueCrops.slice(0, 3).join(', ')}
+                {uniqueCrops.slice(0, 3).map(c => CROP_TRANSLATIONS[c]?.[language] || c).join(', ')}
               </div>
             </div>
 
@@ -253,7 +404,7 @@ export default function DashboardPage() {
                 <span className="text-sm font-bold text-slate-500 ml-0.5">%</span>
               </div>
               <div className="text-xs font-bold text-red-600 mt-1 truncate">
-                {lowestField ? `${lowestField.crop_type}: ${lowestField.latest_moisture}% (${t('criticalDry')})` : t('allCaughtUp')}
+                {lowestField ? `${CROP_TRANSLATIONS[lowestField.crop_type]?.[language] || lowestField.crop_type}: ${lowestField.latest_moisture}% (${t('criticalDry')})` : t('allCaughtUp')}
               </div>
             </div>
 
@@ -303,13 +454,13 @@ export default function DashboardPage() {
                     {t('aiAdvisory')}
                   </h3>
                   <span className="text-xs text-agri-700 font-medium">
-                    Random Forest Multi-Target Pipeline (FAO-56 Penman-Monteith Baseline • 98.1% Accuracy)
+                    {ds.aiPipelineDesc}
                   </span>
                 </div>
               </div>
 
               <span className="bg-white text-agri-800 text-xs px-3 py-1 rounded-full font-bold border border-agri-200 self-start sm:self-auto">
-                Early Morning Window Recommended
+                {ds.earlyMorningBadge}
               </span>
             </div>
 
@@ -317,63 +468,63 @@ export default function DashboardPage() {
               <div className="bg-white p-3.5 rounded-2xl border border-agri-100 shadow-2xs flex flex-col justify-between">
                 <div>
                   <span className="font-bold text-slate-800 block text-sm mb-1">
-                    1. North Parcel (Tomato - Flowering)
+                    {ds.recCard1Title}
                   </span>
                   <p className="text-slate-600 leading-relaxed">
-                    Soil moisture is depleted to <strong>16.8%</strong>. AI recommends <strong>11,500 L</strong> between 06:00 AM and 06:45 AM to avoid blossom end rot.
+                    {ds.recCard1Desc}
                   </p>
                   <div className="mt-2 text-red-600 font-bold">
-                    Status: High Priority
+                    {ds.recCard1Status}
                   </div>
                 </div>
                 <button
                   onClick={() => handleOpenFieldExplanation(fields[0]?.id || 1)}
-                  className="mt-3 w-full py-1.5 px-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-xl border border-red-200 transition-all flex items-center justify-center space-x-1"
+                  className="mt-3 w-full py-1.5 px-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-xl border border-red-200 transition-all flex items-center justify-center space-x-1 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Explain AI Decision</span>
+                  <span>{ds.explainAi}</span>
                 </button>
               </div>
 
               <div className="bg-white p-3.5 rounded-2xl border border-agri-100 shadow-2xs flex flex-col justify-between">
                 <div>
                   <span className="font-bold text-slate-800 block text-sm mb-1">
-                    2. East Canal (Paddy - Alternate Wetting)
+                    {ds.recCard2Title}
                   </span>
                   <p className="text-slate-600 leading-relaxed">
-                    Standing soil moisture is healthy at <strong>36.1%</strong>. Rain Guard has deferred Wednesday cycle due to upcoming 18mm monsoon shower.
+                    {ds.recCard2Desc}
                   </p>
                   <div className="mt-2 text-emerald-600 font-bold">
-                    Status: Rain Guard Conserving Water
+                    {ds.recCard2Status}
                   </div>
                 </div>
                 <button
                   onClick={() => handleOpenFieldExplanation(fields[1]?.id || 2)}
-                  className="mt-3 w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-xl border border-emerald-200 transition-all flex items-center justify-center space-x-1"
+                  className="mt-3 w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-xl border border-emerald-200 transition-all flex items-center justify-center space-x-1 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Explain AI Decision</span>
+                  <span>{ds.explainAi}</span>
                 </button>
               </div>
 
               <div className="bg-white p-3.5 rounded-2xl border border-agri-100 shadow-2xs flex flex-col justify-between">
                 <div>
                   <span className="font-bold text-slate-800 block text-sm mb-1">
-                    3. South Ridge (Maize - Initial)
+                    {ds.recCard3Title}
                   </span>
                   <p className="text-slate-600 leading-relaxed">
-                    Moisture is stable at <strong>20.6%</strong>. 35-minute sprinkler maintenance cycle completed this morning.
+                    {ds.recCard3Desc}
                   </p>
                   <div className="mt-2 text-agri-700 font-bold">
-                    Status: Optimal Growth Condition
+                    {ds.recCard3Status}
                   </div>
                 </div>
                 <button
                   onClick={() => handleOpenFieldExplanation(fields[2]?.id || 3)}
-                  className="mt-3 w-full py-1.5 px-2 bg-agri-50 hover:bg-agri-100 text-agri-800 font-bold rounded-xl border border-agri-200 transition-all flex items-center justify-center space-x-1"
+                  className="mt-3 w-full py-1.5 px-2 bg-agri-50 hover:bg-agri-100 text-agri-800 font-bold rounded-xl border border-agri-200 transition-all flex items-center justify-center space-x-1 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Explain AI Decision</span>
+                  <span>{ds.explainAi}</span>
                 </button>
               </div>
             </div>
@@ -387,10 +538,10 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-xl font-black text-slate-900 tracking-tight">
-                  Field Health Cards & Remote Controls
+                  {ds.fieldHealthTitle}
                 </h2>
                 <p className="text-xs text-slate-500 font-medium">
-                  Continuous root-zone soil telemetry with smart pump toggles (ON, OFF, AUTO)
+                  {ds.fieldHealthSubtitle}
                 </p>
               </div>
             </div>
@@ -421,10 +572,10 @@ export default function DashboardPage() {
               <div>
                 <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center">
                   <Activity className="w-5 h-5 text-agri-700 mr-2" />
-                  Weekly Water Usage & Conservation Trends
+                  {ds.usageChartTitle}
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  Precision AI Drip/Sprinkler volume vs Traditional Flood Irrigation baseline
+                  {ds.usageChartSubtitle}
                 </p>
               </div>
             </div>
@@ -436,13 +587,13 @@ export default function DashboardPage() {
                   <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} />
                   <YAxis stroke="#94a3b8" fontSize={11} unit="L" />
                   <Tooltip
-                    formatter={(value: any) => [`${Number(value).toLocaleString()} Liters`]}
+                    formatter={(value: any) => [`${Number(value).toLocaleString()} ${t('litersUnit')}`]}
                     contentStyle={{ backgroundColor: '#0f172a', borderRadius: '16px', border: 'none', color: '#fff', fontSize: '12px' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                  <Bar dataKey="baseline" fill="#cbd5e1" name="Traditional Flood Irrigation (L)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="water_used" fill="#2e7d32" name="AI Precision Applied (L)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="water_saved" fill="#38bdf8" name="Water Conserved (L)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="baseline" fill="#cbd5e1" name={ds.legendFlood} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="water_used" fill="#2e7d32" name={ds.legendAi} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="water_saved" fill="#38bdf8" name={ds.legendSaved} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

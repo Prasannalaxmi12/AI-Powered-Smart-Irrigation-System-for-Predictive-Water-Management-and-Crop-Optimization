@@ -14,12 +14,57 @@ import {
   FileText 
 } from 'lucide-react';
 
+const SAVINGS_STRINGS: Record<string, {
+  subtitle: string;
+  waterConserved: string;
+  energyReduced: string;
+  tariffSaved: string;
+  gradeA: string;
+}> = {
+  kn: {
+    subtitle: "ಸಾಂಪ್ರದಾಯಿಕ ಕಾಲುವೆ ನೀರಾವರಿಗೆ ಹೋಲಿಸಿದರೆ ಎಐ ಮುನ್ಸೂಚನಾ ಉಳಿತಾಯ ಮಾನದಂಡಗಳು",
+    waterConserved: "ಹೆಚ್ಚುವರಿ ನೀರು ಉಳಿತಾಯ",
+    energyReduced: "ಪಂಪಿಂಗ್ ವಿದ್ಯುತ್ ಉಳಿತಾಯವಾಗಿದೆ",
+    tariffSaved: "ವಿದ್ಯುತ್ ಬಿಲ್ ಮತ್ತು ಮೋಟಾರ್ ಸವೆತ ಉಳಿತಾಯ",
+    gradeA: "ಗ್ರೇಡ್ A (ಸುಸ್ಥಿರ)",
+  },
+  te: {
+    subtitle: "సాంప్రదాయ ముంపు సాగునీటితో పోల్చితే ఏఐ అంచనా పొదుపు ప్రమాణాలు",
+    waterConserved: "నీరు సంరక్షించబడింది",
+    energyReduced: "మోటార్ విద్యుత్ వినియోగం తగ్గింది",
+    tariffSaved: "కరెంట్ బిల్లు మరియు మోటార్ అరుగుదల ఆదా",
+    gradeA: "గ్రేడ్ A (సుస్థిర)",
+  },
+  hi: {
+    subtitle: "पारंपरिक बाढ़ सिंचाई की तुलना में एआई आधारित बचत मानक",
+    waterConserved: "पानी की बचत हुई",
+    energyReduced: "पंपिंग बिजली की खपत कम हुई",
+    tariffSaved: "बिजली बिल और मोटर घिसाव में बचत",
+    gradeA: "ग्रेड A (सतत)",
+  },
+  ta: {
+    subtitle: "பாரம்பரிய கால்வாய் பாசனத்துடன் ஒப்பிடும்போது AI முன்னறிவிப்பு சேமிப்பு",
+    waterConserved: "நீர் சேமிக்கப்பட்டது",
+    energyReduced: "பம்பிங் மின்சார நுகர்வு குறைக்கப்பட்டது",
+    tariffSaved: "மின் கட்டணம் மற்றும் மோட்டார் தேய்மானம் சேமிப்பு",
+    gradeA: "தரம் A (நிலையானது)",
+  },
+  en: {
+    subtitle: "Predictive AI irrigation vs conventional flood watering benchmarks",
+    waterConserved: "water conserved",
+    energyReduced: "Pumping energy reduced",
+    tariffSaved: "Power tariff & wear saved",
+    gradeA: "Grade A (Sustainable)",
+  }
+};
+
 interface WaterSavingsCardProps {
   analytics: AnalyticsSummary | null;
 }
 
 export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const ds = SAVINGS_STRINGS[language] || SAVINGS_STRINGS['hi'] || SAVINGS_STRINGS['en'];
 
   const summary = analytics?.summary || {
     total_water_saved_liters: 86327,
@@ -42,7 +87,7 @@ export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
             </h3>
           </div>
           <p className="text-xs text-slate-500 mt-1 font-medium">
-            Predictive AI irrigation vs conventional flood watering benchmarks
+            {ds.subtitle}
           </p>
         </div>
 
@@ -85,7 +130,7 @@ export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
             <span className="text-xs font-bold text-slate-500 ml-1">L</span>
           </div>
           <div className="text-[11px] font-bold text-emerald-600 mt-1">
-            ↑ {summary.savings_percentage}% water conserved
+            ↑ {summary.savings_percentage}% {ds.waterConserved}
           </div>
         </div>
 
@@ -102,7 +147,7 @@ export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
             <span className="text-xs font-bold text-slate-500 ml-1">kWh</span>
           </div>
           <div className="text-[11px] font-bold text-amber-600 mt-1">
-            Pumping energy reduced
+            {ds.energyReduced}
           </div>
         </div>
 
@@ -118,7 +163,7 @@ export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
             ₹{summary.cost_saved_inr}
           </div>
           <div className="text-[11px] font-bold text-emerald-600 mt-1">
-            Power tariff & wear saved
+            {ds.tariffSaved}
           </div>
         </div>
 
@@ -135,7 +180,7 @@ export default function WaterSavingsCard({ analytics }: WaterSavingsCardProps) {
             <span className="text-xs font-bold text-slate-500 ml-1">/ 100</span>
           </div>
           <div className="text-[11px] font-bold text-purple-600 mt-1">
-            Grade A (Sustainable)
+            {ds.gradeA}
           </div>
         </div>
       </div>

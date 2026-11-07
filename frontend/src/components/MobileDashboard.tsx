@@ -31,7 +31,63 @@ const STATUS_STYLE: Record<MoistureStatus, { bar: string; chip: string; ring: st
   OVER_WATERED: { bar: 'bg-sky-500', chip: 'bg-sky-100 text-sky-800', ring: 'ring-sky-300' },
 };
 
-const shortName = (n: string) => n.replace(/\s*\(.*$/, '');
+const CROP_TRANSLATIONS: Record<string, Record<string, string>> = {
+  kn: {
+    "Tomato": "ಟೊಮ್ಯಾಟೊ",
+    "Rice": "ಭತ್ತ",
+    "Paddy": "ಭತ್ತ",
+    "Maize": "ಜೋಳ",
+    "Sugarcane": "ಕಬ್ಬು",
+    "North Parcel - Tomato": "ಉತ್ತರ ಪಾರ್ಸೆಲ್ - ಟೊಮ್ಯಾಟೊ",
+    "East Canal - Paddy": "ಪೂರ್ವ ಕಾಲುವೆ - ಭತ್ತ",
+    "South Ridge - Maize": "ದಕ್ಷಿಣ ಸಾಲು - ಜೋಳ",
+    "West Borewell - Sugarcane": "ಪಶ್ಚಿಮ ಕೊಳವೆಬಾವಿ - ಕಬ್ಬು"
+  },
+  te: {
+    "Tomato": "టొమాటో",
+    "Rice": "వరి",
+    "Paddy": "వరి",
+    "Maize": "మొక్కజొన్న",
+    "Sugarcane": "చెరకు",
+    "North Parcel - Tomato": "ఉత్తర పార్సెల్ - టొమాటో",
+    "East Canal - Paddy": "తూర్పు కాలువ - వరి",
+    "South Ridge - Maize": "దక్షిణ గట్టు - మొక్కజొన్న",
+    "West Borewell - Sugarcane": "పశ్చిమ బోరుబావి - చెరకు"
+  },
+  hi: {
+    "Tomato": "टमाटर",
+    "Rice": "धान",
+    "Paddy": "धान",
+    "Maize": "मक्का",
+    "Sugarcane": "गन्ना",
+    "North Parcel - Tomato": "उत्तर पार्सल - टमाटर",
+    "East Canal - Paddy": "पूर्वी नहर - धान",
+    "South Ridge - Maize": "दक्षिणी टीला - मक्का",
+    "West Borewell - Sugarcane": "पश्चिमी बोरवेल - गन्ना"
+  },
+  ta: {
+    "Tomato": "தக்காளி",
+    "Rice": "நெல்",
+    "Paddy": "நெல்",
+    "Maize": "மக்காச்சோளம்",
+    "Sugarcane": "கரும்பு",
+    "North Parcel - Tomato": "வடக்கு பார்சல் - தக்காளி",
+    "East Canal - Paddy": "கிழக்கு கால்வாய் - நெல்",
+    "South Ridge - Maize": "தெற்கு வரப்பு - மக்காச்சோளம்",
+    "West Borewell - Sugarcane": "மேற்கு ஆழ்துளைக்கிணறு - கரும்பு"
+  }
+};
+
+const getLocalizedName = (n: string, lang: string) => {
+  const clean = n.replace(/\s*\(.*$/, '').trim();
+  const map = CROP_TRANSLATIONS[lang];
+  return (map && (map[clean] || map[n])) || clean;
+};
+
+const getLocalizedCrop = (c: string, lang: string) => {
+  const map = CROP_TRANSLATIONS[lang];
+  return (map && map[c]) || c;
+};
 
 /** Pull-to-refresh: only arms when the page is scrolled to the very top. */
 function usePullToRefresh(onRefresh: () => void) {
@@ -62,7 +118,7 @@ function usePullToRefresh(onRefresh: () => void) {
 }
 
 function PumpControl({ field, onDone }: { field: FieldItem; onDone: () => void }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [status, setStatus] = useState(field.pump_status);
   const [busy, setBusy] = useState(false);
   const [confirmOn, setConfirmOn] = useState(false);
@@ -82,7 +138,7 @@ function PumpControl({ field, onDone }: { field: FieldItem; onDone: () => void }
 
   return (
     <div>
-      <div role="group" aria-label={`Pump control for ${shortName(field.name)}`} className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl">
+      <div role="group" aria-label={`Pump control for ${getLocalizedName(field.name, language)}`} className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl">
         {(['OFF', 'AUTO', 'ON'] as const).map((s) => {
           const active = status === s;
           const color = s === 'ON' ? 'bg-emerald-600 text-white' : s === 'AUTO' ? 'bg-agri-800 text-white' : 'bg-slate-700 text-white';
@@ -114,7 +170,7 @@ function PumpControl({ field, onDone }: { field: FieldItem; onDone: () => void }
 export default function MobileDashboard({
   fields, weather, schedules, alerts, analytics, loading, refreshing, onRefresh, onOpenVoice, onExplain,
 }: Props) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { farmer } = useFarmer();
   const pull = usePullToRefresh(onRefresh);
   const [openField, setOpenField] = useState<number | null>(null);
@@ -196,7 +252,7 @@ export default function MobileDashboard({
             </div>
             <div className="mt-2 flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-lg font-black leading-tight truncate">{shortName(urgent.name)}</p>
+                <p className="text-lg font-black leading-tight truncate">{getLocalizedName(urgent.name, language)}</p>
                 <p className="text-sm text-white/85 mt-0.5">
                   {needsWater
                     ? `${t('moistureLevel')} ${urgent.latest_moisture}% (${t('targetRange')} ${urgent.target_moisture_min}–${urgent.target_moisture_max}%)`
@@ -271,13 +327,16 @@ export default function MobileDashboard({
                   const lo = (f.target_moisture_min / (f.target_moisture_max * 1.3)) * 100;
                   const hi = (f.target_moisture_max / (f.target_moisture_max * 1.3)) * 100;
                   const open = openField === f.id;
+                  const localizedFieldName = getLocalizedName(f.name, language);
+                  const localizedCrop = getLocalizedCrop(f.crop_type, language);
+
                   return (
                     <li key={f.id} className={`bg-white rounded-2xl border border-slate-200 p-4 ${f.moisture_status === 'CRITICAL_DRY' ? 'ring-2 ' + style.ring : ''}`}>
                       <button className="w-full text-left rtl:text-right" aria-expanded={open} onClick={() => setOpenField(open ? null : f.id)}>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold text-slate-900 truncate">{shortName(f.name)}</p>
-                            <p className="text-xs text-slate-500">{f.crop_type} · {f.growth_stage} · {f.area_acres} {t('acres')}</p>
+                            <p className="font-bold text-slate-900 truncate">{localizedFieldName}</p>
+                            <p className="text-xs text-slate-500">{localizedCrop} · {f.growth_stage} · {f.area_acres} {t('acres')}</p>
                           </div>
                           <div className="text-right rtl:text-left flex-shrink-0">
                             <p className="text-xl font-black tabular-nums text-slate-900">{f.latest_moisture}%</p>
@@ -319,7 +378,7 @@ export default function MobileDashboard({
                 <li key={s.id} className="flex items-center gap-3 p-3.5">
                   <div className="w-[4.5rem] flex-shrink-0 text-sm font-black text-slate-900 tabular-nums whitespace-nowrap">{s.start_time}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">{shortName(s.field_name || `Field ${s.field_id}`)}</p>
+                    <p className="text-sm font-semibold text-slate-800 truncate">{getLocalizedName(s.field_name || `Field ${s.field_id}`, language)}</p>
                     <p className="text-xs text-slate-500">{s.duration_minutes} min · {s.water_volume_liters.toLocaleString()} L</p>
                   </div>
                   <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${

@@ -1,10 +1,10 @@
 /* Krishi Jal service worker
- * - /_next/static/*  : cache-first (content-hashed, immutable) -> app shell works offline
+ * - /_next/static/*  : cache-first (content-hashed, immutable in production)
  * - navigations      : network-first, cached copy, then /offline.html
  * - API (/api/ or /backend-api/): network-first; offline replies are explicitly flagged stale
  * - other same-origin GET assets (icons, manifest): stale-while-revalidate
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = `krishi-jal-static-${VERSION}`;
 const PAGES_CACHE = `krishi-jal-pages-${VERSION}`;
 const API_CACHE = `krishi-jal-api-${VERSION}`;
@@ -24,6 +24,7 @@ self.addEventListener('install', (event) => {
       Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => undefined)))
     )
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('message', (event) => {
@@ -81,6 +82,12 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+
+  // Local development bypass: never intercept Next.js chunks or HMR on localhost/127.0.0.1
+  const isLocalDev = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  if (isLocalDev && url.pathname.startsWith('/_next/')) {
+    return;
+  }
 
   // API (may be cross-origin, e.g. http://127.0.0.1:8000/api)
   if (isApi(url)) {

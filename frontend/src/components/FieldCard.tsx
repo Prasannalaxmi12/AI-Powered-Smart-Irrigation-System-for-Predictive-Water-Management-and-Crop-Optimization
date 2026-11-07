@@ -18,6 +18,181 @@ import {
   AlertCircle
 } from 'lucide-react';
 
+const FIELD_STRINGS: Record<string, {
+  soilType: string;
+  irrigationSystem: string;
+  sensorTelemetry: string;
+  simulatedNode: string;
+  hardwareNode: string;
+  analyzingText: string;
+  loamy: string;
+  clay: string;
+  sandyLoam: string;
+  blackSoil: string;
+  drip: string;
+  sprinkler: string;
+  flood: string;
+  awd: string;
+  flowering: string;
+  vegetative: string;
+  maturity: string;
+  tillering: string;
+  liveUpdate: string;
+}> = {
+  kn: {
+    soilType: "ಮಣ್ಣಿನ ವಿಧ",
+    irrigationSystem: "ನೀರಾವರಿ ವ್ಯವಸ್ಥೆ",
+    sensorTelemetry: "ಸಂವೇದಕ ಮಾಹಿತಿ",
+    simulatedNode: "• ಸಿಮ್ಯುಲೇಶನ್ ನೋಡ್",
+    hardwareNode: "• ಹಾರ್ಡ್‌ವೇರ್ ನೋಡ್",
+    analyzingText: "ಮಣ್ಣು & ಹವಾಮಾನ ವಿಶ್ಲೇಷಣೆ...",
+    loamy: "ಗೋಡು ಮಣ್ಣು",
+    clay: "ಜೇಡಿ ಮಣ್ಣು",
+    sandyLoam: "ಮರಳು ಮಿಶ್ರಿತ ಗೋಡು",
+    blackSoil: "ಕಪ್ಪು ಮಣ್ಣು",
+    drip: "ಹನಿ ನೀರಾವರಿ (Drip)",
+    sprinkler: "ಸಿಂಪಡಣೆ (Sprinkler)",
+    flood: "ಕಾಲುವೆ ನೀರಾವರಿ",
+    awd: "ಪರ್ಯಾಯ ತೇವ-ಒಣಗಿಸುವಿಕೆ",
+    flowering: "ಹೂಬಿಡುವ ಹಂತ",
+    vegetative: "ಬೆಳವಣಿಗೆಯ ಹಂತ",
+    maturity: "ಪಕ್ವತೆಯ ಹಂತ",
+    tillering: "ತೆನೆ ಕಟ್ಟುವ ಹಂತ",
+    liveUpdate: "ಲೈವ್ ಅಪ್‌ಡೇಟ್",
+  },
+  te: {
+    soilType: "నేల రకం",
+    irrigationSystem: "సాగునీటి విధానం",
+    sensorTelemetry: "సెన్సార్ సమాచారం",
+    simulatedNode: "• సిమ్యులేషన్ నోడ్",
+    hardwareNode: "• హార్డ్‌వేర్ నోడ్",
+    analyzingText: "నేల & వాతావరణ విశ్లేషణ...",
+    loamy: "ఒండ్రు నేల (Loamy)",
+    clay: "బంకమట్టి నేల (Clay)",
+    sandyLoam: "ఇసుక ఒండ్రు నేల",
+    blackSoil: "నల్లరేగడి నేల",
+    drip: "బిందు సేద్యం (Drip)",
+    sprinkler: "స్ప్రింక్లర్ విధానం",
+    flood: "సాంప్రదాయ కాలువ",
+    awd: "ప్రత్యామ్నాయ తడి-ఆరబెట్టడం",
+    flowering: "పూత దశ",
+    vegetative: "శాకీయ పెరుగుదల దశ",
+    maturity: "పక్వత దశ",
+    tillering: "పిలకల దశ",
+    liveUpdate: "ప్రత్యక్ష అప్‌డేట్",
+  },
+  hi: {
+    soilType: "मिट्टी का प्रकार",
+    irrigationSystem: "सिंचाई प्रणाली",
+    sensorTelemetry: "सेंसर टेलीमेट्री",
+    simulatedNode: "• सिम्युलेशन नोड",
+    hardwareNode: "• हार्डवेयर नोड",
+    analyzingText: "मिट्टी व मौसम का विश्लेषण...",
+    loamy: "दोमट मिट्टी",
+    clay: "चिकनी मिट्टी",
+    sandyLoam: "बलुई दोमट",
+    blackSoil: "काली मिट्टी",
+    drip: "ड्रिप सिंचाई (Drip)",
+    sprinkler: "स्प्रिंकलर प्रणाली",
+    flood: "नहर/बाढ़ सिंचाई",
+    awd: "वैकल्पिक आद्र्रता-सुखाना",
+    flowering: "फूल आने की अवस्था",
+    vegetative: "वानस्पतिक अवस्था",
+    maturity: "परिपक्वता अवस्था",
+    tillering: "कल्ले निकलने की अवस्था",
+    liveUpdate: "लाइव अपडेट",
+  },
+  ta: {
+    soilType: "மண் வகை",
+    irrigationSystem: "பாசன முறை",
+    sensorTelemetry: "சென்சார் டெலிமெட்ரி",
+    simulatedNode: "• உருவகப்படுத்துதல் நோட்",
+    hardwareNode: "• வன்பொருள் நோட்",
+    analyzingText: "மண் மற்றும் வானிலை ஆய்வு...",
+    loamy: "வண்டல் மண்",
+    clay: "களிமண்",
+    sandyLoam: "மணல் வண்டல் மண்",
+    blackSoil: "கரிசல் மண்",
+    drip: "சொட்டு நீர் பாசனம்",
+    sprinkler: "தெளிப்பு நீர் பாசனம்",
+    flood: "கால்வாய் பாசனம்",
+    awd: "மாற்று ஈரம்-உலர்த்தல்",
+    flowering: "பூக்கும் நிலை",
+    vegetative: "வளர்ச்சி நிலை",
+    maturity: "முதிர்ச்சி நிலை",
+    tillering: "தூர்கட்டும் நிலை",
+    liveUpdate: "நேரலை புதுப்பிப்பு",
+  },
+  en: {
+    soilType: "Soil Type",
+    irrigationSystem: "Irrigation System",
+    sensorTelemetry: "Sensor Telemetry",
+    simulatedNode: "• Labeled Simulation",
+    hardwareNode: "• Hardware Node",
+    analyzingText: "Analyzing Soil & Weather...",
+    loamy: "Loamy",
+    clay: "Clay",
+    sandyLoam: "Sandy Loam",
+    blackSoil: "Black Soil",
+    drip: "Drip Irrigation",
+    sprinkler: "Sprinkler",
+    flood: "Furrow / Flood",
+    awd: "Alternate Wetting & Drying",
+    flowering: "Flowering Stage",
+    vegetative: "Vegetative Stage",
+    maturity: "Maturity Stage",
+    tillering: "Tillering Stage",
+    liveUpdate: "Live update",
+  }
+};
+
+const CROP_TRANSLATIONS: Record<string, Record<string, string>> = {
+  kn: {
+    "Tomato": "ಟೊಮ್ಯಾಟೊ",
+    "Rice": "ಭತ್ತ",
+    "Paddy": "ಭತ್ತ",
+    "Maize": "ಜೋಳ",
+    "Sugarcane": "ಕಬ್ಬು",
+    "North Parcel - Tomato": "ಉತ್ತರ ಪಾರ್ಸೆಲ್ - ಟೊಮ್ಯಾಟೊ",
+    "East Canal - Paddy": "ಪೂರ್ವ ಕಾಲುವೆ - ಭತ್ತ",
+    "South Ridge - Maize": "ದಕ್ಷಿಣ ಸಾಲು - ಜೋಳ",
+    "West Borewell - Sugarcane": "ಪಶ್ಚಿಮ ಕೊಳವೆಬಾವಿ - ಕಬ್ಬು"
+  },
+  te: {
+    "Tomato": "టొమాటో",
+    "Rice": "వరి",
+    "Paddy": "వరి",
+    "Maize": "మొక్కజొన్న",
+    "Sugarcane": "చెరకు",
+    "North Parcel - Tomato": "ఉత్తర పార్సెల్ - టొమాటో",
+    "East Canal - Paddy": "తూర్పు కాలువ - వరి",
+    "South Ridge - Maize": "దక్షిణ గట్టు - మొక్కజొన్న",
+    "West Borewell - Sugarcane": "పశ్చిమ బోరుబావి - చెరకు"
+  },
+  hi: {
+    "Tomato": "टमाटर",
+    "Rice": "धान",
+    "Paddy": "धान",
+    "Maize": "मक्का",
+    "Sugarcane": "गन्ना",
+    "North Parcel - Tomato": "उत्तर पार्सल - टमाटर",
+    "East Canal - Paddy": "पूर्वी नहर - धान",
+    "South Ridge - Maize": "दक्षिणी टीला - मक्का",
+    "West Borewell - Sugarcane": "पश्चिमी बोरवेल - गन्ना"
+  },
+  ta: {
+    "Tomato": "தக்காளி",
+    "Rice": "நெல்",
+    "Paddy": "நெல்",
+    "Maize": "மக்காச்சோளம்",
+    "Sugarcane": "கரும்பு",
+    "North Parcel - Tomato": "வடக்கு பார்சல் - தக்காளி",
+    "East Canal - Paddy": "கிழக்கு கால்வாய் - நெல்",
+    "South Ridge - Maize": "தெற்கு வரப்பு - மக்காச்சோளம்",
+    "West Borewell - Sugarcane": "மேற்கு ஆழ்துளைக்கிணறு - கரும்பு"
+  }
+};
+
 interface FieldCardProps {
   field: FieldItem;
   onRefresh?: () => void;
@@ -25,7 +200,38 @@ interface FieldCardProps {
 }
 
 export default function FieldCard({ field, onRefresh, onOpenPredictionModal }: FieldCardProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const ds = FIELD_STRINGS[language] || FIELD_STRINGS['hi'] || FIELD_STRINGS['en'];
+  const cropMap = CROP_TRANSLATIONS[language] || {};
+
+  const cleanName = field.name.replace(/\s*\(.*$/, '').trim();
+  const localizedFieldName = cropMap[cleanName] || cropMap[field.name] || cleanName;
+  const localizedCropName = cropMap[field.crop_type] || field.crop_type;
+
+  // Localize growth stage
+  const localizedGrowthStage = 
+    field.growth_stage?.toLowerCase().includes('flower') ? ds.flowering :
+    field.growth_stage?.toLowerCase().includes('veget') ? ds.vegetative :
+    field.growth_stage?.toLowerCase().includes('tiller') ? ds.tillering :
+    field.growth_stage?.toLowerCase().includes('matur') ? ds.maturity :
+    field.growth_stage;
+
+  // Localize soil type
+  const localizedSoilType =
+    field.soil_type?.toLowerCase().includes('loam') && field.soil_type?.toLowerCase().includes('sand') ? ds.sandyLoam :
+    field.soil_type?.toLowerCase().includes('loam') ? ds.loamy :
+    field.soil_type?.toLowerCase().includes('clay') ? ds.clay :
+    field.soil_type?.toLowerCase().includes('black') ? ds.blackSoil :
+    field.soil_type;
+
+  // Localize irrigation type
+  const localizedIrrigationType =
+    field.irrigation_type?.toLowerCase().includes('drip') ? ds.drip :
+    field.irrigation_type?.toLowerCase().includes('sprink') ? ds.sprinkler :
+    field.irrigation_type?.toLowerCase().includes('awd') ? ds.awd :
+    field.irrigation_type?.toLowerCase().includes('flood') ? ds.flood :
+    field.irrigation_type;
+
   const [isTogglingPump, setIsTogglingPump] = useState(false);
   const [isRunningML, setIsRunningML] = useState(false);
   const [localPumpStatus, setLocalPumpStatus] = useState(field.pump_status);
@@ -80,12 +286,12 @@ export default function FieldCard({ field, onRefresh, onOpenPredictionModal }: F
           </div>
           <div>
             <h3 className="text-base font-bold text-slate-800 leading-tight">
-              {field.name}
+              {localizedFieldName}
             </h3>
             <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
-              <span>{field.crop_type}</span>
+              <span>{localizedCropName}</span>
               <span>•</span>
-              <span className="text-agri-700 font-semibold">{field.growth_stage}</span>
+              <span className="text-agri-700 font-semibold">{localizedGrowthStage}</span>
             </div>
           </div>
         </div>
@@ -121,33 +327,33 @@ export default function FieldCard({ field, onRefresh, onOpenPredictionModal }: F
             </div>
 
             <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
-              <span className="text-slate-600 block text-[10px] font-bold uppercase">Soil Type</span>
+              <span className="text-slate-600 block text-[10px] font-bold uppercase">{ds.soilType}</span>
               <span className="text-sm font-bold text-slate-800 flex items-center mt-0.5">
                 <Layers className="w-3.5 h-3.5 text-amber-600 mr-1" />
-                {field.soil_type}
+                {localizedSoilType}
               </span>
             </div>
 
             <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
-              <span className="text-slate-600 block text-[10px] font-bold uppercase">Irrigation System</span>
+              <span className="text-slate-600 block text-[10px] font-bold uppercase">{ds.irrigationSystem}</span>
               <span className="text-xs font-bold text-slate-800 truncate block mt-0.5">
-                {field.irrigation_type}
+                {localizedIrrigationType}
               </span>
             </div>
 
             <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
-              <span className="text-slate-600 block text-[10px] font-bold uppercase">Sensor Telemetry</span>
+              <span className="text-slate-600 block text-[10px] font-bold uppercase">{ds.sensorTelemetry}</span>
               <div className="flex items-center space-x-1 mt-0.5">
                 <span className={`w-2 h-2 rounded-full ${
                   field.sensor_device_status === 'ONLINE' ? 'bg-emerald-500' :
                   field.sensor_device_status === 'LOW_BATTERY' ? 'bg-amber-500' : 'bg-red-400'
                 }`} />
                 <span className="text-xs font-bold text-slate-800 truncate">
-                  {field.last_sensor_update_relative || 'Live update'}
+                  {field.last_sensor_update_relative || ds.liveUpdate}
                 </span>
               </div>
               <span className={`text-[10px] block font-semibold ${field.is_sensor_simulated ? 'text-amber-600' : 'text-emerald-700'}`}>
-                {field.is_sensor_simulated ? '• Labeled Simulation' : '• Hardware Node'}
+                {field.is_sensor_simulated ? ds.simulatedNode : ds.hardwareNode}
               </span>
             </div>
           </div>
@@ -210,7 +416,7 @@ export default function FieldCard({ field, onRefresh, onOpenPredictionModal }: F
             className="w-full bg-gradient-to-r from-agri-700 to-agri-800 hover:from-agri-800 hover:to-agri-900 text-white py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 shadow-sm transition-all active:scale-[0.99]"
           >
             <Sparkles className="w-4 h-4 text-amber-300 animate-spin" style={{ animationDuration: '4s' }} />
-            <span>{isRunningML ? 'Analyzing Soil & Weather...' : t('predictWithAi')}</span>
+            <span>{isRunningML ? ds.analyzingText : t('predictWithAi')}</span>
           </button>
         </div>
 
