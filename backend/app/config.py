@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 try:
     from pydantic import BaseSettings
 except (ImportError, AttributeError):
@@ -18,8 +19,8 @@ class Settings(BaseSettings):
 
     # External APIs & Weather Providers
     OPENWEATHER_API_KEY: str = os.getenv("OPENWEATHER_API_KEY", "")
-    TOMORROW_IO_API_KEY: str = os.getenv("TOMORROW_IO_API_KEY", "")
-    WEATHER_PROVIDER: str = os.getenv("WEATHER_PROVIDER", "openweathermap")  # 'openweathermap', 'tomorrowio', 'auto'
+    TOMORROW_IO_API_KEY: str = os.getenv("TOMORROW_IO_API_KEY", os.getenv("WEATHER_API_KEY", ""))
+    WEATHER_PROVIDER: str = os.getenv("WEATHER_PROVIDER", "tomorrowio" if (os.getenv("TOMORROW_IO_API_KEY") or os.getenv("WEATHER_API_KEY")) else "openweathermap")
     WEATHER_CACHE_TTL_MINUTES: int = int(os.getenv("WEATHER_CACHE_TTL_MINUTES", "15"))
     SARVAM_API_KEY: str = os.getenv("SARVAM_API_KEY", "")
     TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "")
@@ -49,6 +50,10 @@ class Settings(BaseSettings):
 
     class Config:
         case_sensitive = True
-        env_file = ".env"
+        env_file = [
+            ".env",
+            "backend/.env",
+            "../.env"
+        ]
 
 settings = Settings()
