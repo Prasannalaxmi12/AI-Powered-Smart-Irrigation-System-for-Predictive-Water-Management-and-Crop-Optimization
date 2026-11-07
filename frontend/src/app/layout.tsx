@@ -3,6 +3,7 @@ import './globals.css';
 import { LanguageProvider } from '../context/LanguageContext';
 import InstallPrompt from '../components/InstallPrompt';
 import OfflineBanner from '../components/OfflineBanner';
+import PwaRegister from '../components/PwaRegister';
 
 export const metadata: Metadata = {
   title: 'Krishi Jal | AI-Powered Smart Irrigation System',
@@ -10,12 +11,16 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'Krishi Jal',
   },
+  formatDetection: { telephone: false },
   icons: {
-    icon: '/icons/icon.svg',
-    apple: '/icons/icon.svg',
+    icon: [
+      { url: '/icons/icon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
   },
 };
 
@@ -23,8 +28,7 @@ export const viewport: Viewport = {
   themeColor: '#1b4d3e',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -35,8 +39,7 @@ export default function RootLayout({
   return (
     <html lang="kn" suppressHydrationWarning>
       <head>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="font-sans antialiased bg-slate-50 text-slate-900 pb-20 md:pb-8 selection:bg-emerald-200" suppressHydrationWarning>
         <LanguageProvider>
@@ -45,37 +48,7 @@ export default function RootLayout({
           <InstallPrompt />
         </LanguageProvider>
 
-        {/* Service Worker Management: Dev unregister / Prod PWA register */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                // In local development, purge any stale service workers or cached chunk hashes
-                if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-                  navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                    for (var r of registrations) {
-                      r.unregister().then(function() { console.log('Cleaned stale SW on localhost'); });
-                    }
-                  });
-                  if ('caches' in window) {
-                    caches.keys().then(function(names) {
-                      for (var name of names) {
-                        if (name.indexOf('krishi-jal') !== -1) caches.delete(name);
-                      }
-                    });
-                  }
-                } else {
-                  window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('/sw.js').then(
-                      function(reg) { console.log('Krishi Jal PWA ServiceWorker registered: ', reg.scope); },
-                      function(err) { console.log('Krishi Jal PWA ServiceWorker registration failed: ', err); }
-                    );
-                  });
-                }
-              }
-            `,
-          }}
-        />
+        <PwaRegister />
       </body>
     </html>
   );

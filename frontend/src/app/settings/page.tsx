@@ -1,6 +1,7 @@
 'use client';
+import { useFarmer, updateFarmer } from '../../lib/session';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import Sidebar from '../../components/Sidebar';
 import LanguageSelectorModal from '../../components/LanguageSelectorModal';
@@ -43,11 +44,17 @@ export default function SettingsPage() {
   const [village, setVillage] = useState('Rampur');
   const [district, setDistrict] = useState('Mandya');
   const [phone, setPhone] = useState('9876543210');
+  const { farmer: me, signedIn } = useFarmer();
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
 
+  useEffect(() => {
+    setFarmerName(me.name); setPhone(me.phone); setVillage(me.village); setDistrict(me.district);
+  }, [me]);
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (signedIn) updateFarmer({ name: farmerName.trim(), phone, village: village.trim(), district: district.trim() });
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 3000);
   };

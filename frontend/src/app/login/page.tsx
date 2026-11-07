@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
+import { loginLocal } from '../../lib/session';
 import { 
   Sprout, 
   Droplet, 
@@ -37,16 +38,11 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setError(null);
-      // Attempt backend auth or fallback to demo session
-      try {
-        const res = await fetch('http://127.0.0.1:8000/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, password })
-        });
-        if (!res.ok) throw new Error('Invalid credentials');
-      } catch (backendErr) {
-        console.warn('Backend login fallback used');
+      // Check accounts saved on this device (registered here, or the demo account)
+      const farmer = await loginLocal(phone, password);
+      if (!farmer) {
+        setError('Phone number or password is incorrect. Register first, or use the demo login.');
+        return;
       }
 
       setSuccess(true);

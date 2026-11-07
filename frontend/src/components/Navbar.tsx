@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
+import { useFarmer, logout } from '../lib/session';
 import { 
   Sprout, 
   Droplet, 
@@ -14,18 +15,18 @@ import {
   BarChart3, 
   Bell, 
   LayoutDashboard,
-  Layers,
-  Volume2,
-  Menu,
-  X,
-  Sliders,
-  CloudSun,
-  Sunset,
-  Moon,
-  FileText,
-  Settings,
-  Info,
-  Home
+  Layers, 
+  Volume2, 
+  Menu, 
+  X, 
+  Sliders, 
+  CloudSun, 
+  Sunset, 
+  Moon, 
+  FileText, 
+  Settings, 
+  Info, 
+  Home 
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -36,6 +37,7 @@ interface NavbarProps {
 export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: NavbarProps) {
   const pathname = usePathname();
   const { t, isSpeaking, stopSpeaking } = useLanguage();
+  const { farmer, signedIn } = useFarmer();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [weatherDisplay, setWeatherDisplay] = useState<{
     temp: number;
@@ -101,9 +103,9 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
   return (
     <>
       {/* Top Application Bar */}
-      <header className="sticky top-0 z-40 bg-agri-900 border-b border-agri-800 text-white shadow-md">
+      <header className="sticky top-0 z-40 bg-agri-900 border-b border-agri-800 text-white shadow-md pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20">
+          <div className="flex items-center justify-between h-14 sm:h-20">
             {/* Left: Mobile Menu Toggle & Brand */}
             <div className="flex items-center space-x-2">
               <button
@@ -123,12 +125,12 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
                 </div>
                 <div className="flex flex-col">
                   <div className="flex items-center space-x-1.5">
-                    <span className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                    <span className="text-lg sm:text-2xl font-black tracking-tight text-white whitespace-nowrap">
                       {t('appName')}
                     </span>
                   </div>
                   <span className="text-xs text-agri-200/90 hidden sm:inline font-medium">
-                    {t('farmLocation')}
+                    {farmer.district || 'Mandya'}, {farmer.state || 'Karnataka'}
                   </span>
                 </div>
               </Link>
@@ -138,8 +140,8 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
             <div className="hidden lg:flex items-center space-x-3 text-xs text-agri-200">
               <span className="flex items-center space-x-1.5 bg-agri-950/50 px-3 py-1.5 rounded-full border border-agri-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-semibold text-white">Ramesh Gowda Farm</span>
-                <span>• Mandya</span>
+                <span className="font-semibold text-white">{farmer.name || 'Ramesh Gowda'} Farm</span>
+                <span>• {farmer.district || 'Mandya'}</span>
               </span>
 
               <Link
@@ -253,6 +255,22 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
 
             <div className="pt-4 border-t border-agri-800">
               <LanguageSwitcher />
+              {signedIn ? (
+                <button
+                  onClick={() => { logout(); window.location.href = '/login'; }}
+                  className="mt-3 w-full min-h-[44px] rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors"
+                >
+                  Sign out ({farmer.name})
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-3 flex min-h-[44px] items-center justify-center rounded-2xl bg-agri-900 text-agri-100 text-sm font-bold hover:bg-agri-800 transition-colors"
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           </div>
           <div className="flex-1" onClick={() => setMobileMenuOpen(false)} />
@@ -260,7 +278,7 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
       )}
 
       {/* Mobile Bottom Navigation Bar (Large tap-friendly buttons) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-agri-950/95 backdrop-blur-md border-t border-agri-800 px-2 py-1.5 shadow-2xl safe-bottom">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-agri-950/95 backdrop-blur-md border-t border-agri-800 px-2 pt-1.5 pb-[env(safe-area-inset-bottom,0.375rem)] shadow-2xl safe-bottom" aria-label="Primary">
         <div className="grid grid-cols-5 gap-1">
           {bottomNavItems.map((item) => {
             const isActive = pathname === item.href;
@@ -269,9 +287,10 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center py-1 rounded-xl transition-all ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center min-h-[52px] py-1 rounded-xl transition-all ${
                   isActive
-                    ? 'text-emerald-300 bg-agri-800/80 font-bold scale-105 shadow-xs'
+                    ? 'text-emerald-300 bg-agri-800/80 font-bold shadow-xs'
                     : 'text-agri-300/70 hover:text-white'
                 }`}
               >

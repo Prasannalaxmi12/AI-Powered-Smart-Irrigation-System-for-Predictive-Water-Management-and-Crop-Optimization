@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
+import { registerLocal } from '../../lib/session';
 import { 
   Sprout, 
   User, 
@@ -63,6 +64,20 @@ export default function RegisterPage() {
       } catch (e) {
         console.warn('Backend registration fallback used');
       }
+
+      // Remember this farmer on this device so the whole app shows their name
+      await registerLocal(
+        {
+          name: name.trim(),
+          phone,
+          village: village.trim(),
+          district: district.trim(),
+          state: state.trim(),
+          acres: Number(farmAcres) || undefined,
+          language: prefLang,
+        },
+        password
+      );
 
       setSuccess(true);
       setTimeout(() => {

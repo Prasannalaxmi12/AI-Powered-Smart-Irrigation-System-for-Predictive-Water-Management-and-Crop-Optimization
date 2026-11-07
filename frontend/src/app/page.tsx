@@ -8,10 +8,12 @@ import WeatherWidget from '../components/WeatherWidget';
 import QuickScheduleCard from '../components/QuickScheduleCard';
 import WaterSavingsCard from '../components/WaterSavingsCard';
 import AlertBanner from '../components/AlertBanner';
+import MobileDashboard from '../components/MobileDashboard';
 import VoiceAssistantModal from '../components/VoiceAssistantModal';
 import ExplainableRecommendationModal from '../components/ExplainableRecommendationModal';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
+import { useFarmer, personalGreeting } from '../lib/session';
 import { 
   FieldItem, 
   WeatherData, 
@@ -48,6 +50,7 @@ import {
 
 export default function DashboardPage() {
   const { t } = useLanguage();
+  const { farmer } = useFarmer();
 
   const [fields, setFields] = useState<FieldItem[]>([]);
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -153,7 +156,20 @@ export default function DashboardPage() {
           unreadAlertsCount={unreadAlerts}
         />
 
-        <main className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+        <MobileDashboard
+          fields={fields}
+          weather={weather}
+          schedules={schedules}
+          alerts={alerts}
+          analytics={analytics}
+          loading={loading}
+          refreshing={refreshing}
+          onRefresh={handleManualRefresh}
+          onOpenVoice={() => setIsVoiceOpen(true)}
+          onExplain={handleOpenFieldExplanation}
+        />
+
+        <main className="hidden lg:block max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
           {/* Top Welcome Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
             <div className="flex items-center space-x-3.5">
@@ -163,14 +179,14 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center space-x-2">
                   <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    {t('welcomeFarmer')}
+                    {personalGreeting(t('welcomeFarmer'), farmer.name)}
                   </h1>
                   <span className="hidden sm:inline bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold">
                     System Active
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-medium mt-0.5 flex flex-wrap items-center gap-1.5">
-                  <span>{t('farmLocation')} • 8.8 {t('acres')} total</span>
+                  <span>{farmer.district || 'Mandya'}, {farmer.state || 'Karnataka'} • {farmer.acres || 8.8} {t('acres')} total</span>
                   <span>•</span>
                   <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60" suppressHydrationWarning>
                     Last sensor update: {fields[0]?.last_sensor_update_relative || 'Just now'}

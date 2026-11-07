@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '../context/LanguageContext';
+import { useFarmer, logout } from '../lib/session';
 import { 
   LayoutDashboard, 
   Layers, 
@@ -35,6 +36,15 @@ interface SidebarProps {
 export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: SidebarProps) {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const { farmer, signedIn } = useFarmer();
+
+  const initials = farmer.name
+    .split(' ')
+    .map((n) => n[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || 'KJ';
 
   const navigationSections = [
     {
@@ -101,18 +111,31 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
       <div className="px-4 py-3 mx-3 my-3 bg-agri-900/60 rounded-2xl border border-agri-800 flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
           <div className="w-8 h-8 rounded-full bg-agri-700 flex items-center justify-center text-white font-bold text-xs border border-agri-500">
-            RG
+            {initials}
           </div>
           <div className="truncate">
             <span className="text-xs font-bold text-white block truncate leading-tight">
-              Ramesh Gowda
+              {farmer.name}
             </span>
             <span className="text-[10px] text-agri-300 block truncate">
-              Mandya, KA • 4 Fields
+              {farmer.district}, {farmer.state}
             </span>
           </div>
         </div>
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="System Online" />
+        {signedIn ? (
+          <button
+            onClick={() => { logout(); window.location.href = '/login'; }}
+            className="p-1.5 rounded-lg text-agri-300 hover:text-white hover:bg-agri-800 transition-colors"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        ) : (
+          <Link href="/login" className="text-[10px] font-bold text-emerald-300 hover:text-white">
+            Sign in
+          </Link>
+        )}
       </div>
 
       {/* Navigation Scrollable Area */}
@@ -174,8 +197,6 @@ export default function Sidebar({ unreadAlertsCount = 0, onOpenVoiceModal }: Sid
           </div>
         ))}
       </div>
-
-
     </aside>
   );
 }

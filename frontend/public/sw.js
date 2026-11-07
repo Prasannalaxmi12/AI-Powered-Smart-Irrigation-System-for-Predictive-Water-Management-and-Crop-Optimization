@@ -1,168 +1,172 @@
-const CACHE_NAME = 'krishi-jal-cache-v5';
-const STATIC_ASSETS = [
+/* Krishi Jal service worker
+ * - /_next/static/*  : cache-first (content-hashed, immutable) -> app shell works offline
+ * - navigations      : network-first, cached copy, then /offline.html
+ * - API (/api/ or /backend-api/): network-first; offline replies are explicitly flagged stale
+ * - other same-origin GET assets (icons, manifest): stale-while-revalidate
+ */
+const VERSION = 'v6';
+const STATIC_CACHE = `krishi-jal-static-${VERSION}`;
+const PAGES_CACHE = `krishi-jal-pages-${VERSION}`;
+const API_CACHE = `krishi-jal-api-${VERSION}`;
+const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE];
+
+const PRECACHE = [
+  '/offline.html',
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch((err) => {
-        console.warn('Some static assets could not be pre-cached:', err);
-      });
-    })
+    caches.open(STATIC_CACHE).then((cache) =>
+      Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => undefined)))
+    )
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => caches.delete(key))
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k.startsWith('krishi-jal') && !ALL_CACHES.includes(k)).map((k) => caches.delete(k))
       );
-    })
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const requestUrl = new URL(event.request.url);
+const isApi = (url) => url.pathname.startsWith('/api/') || url.pathname.startsWith('/backend-api/') || url.pathname.includes('/api/');
 
-  // Bypass Next.js internal static assets, CSS, JS chunks, and HMR
-  // Never intercept or cache Next.js build hashes in service worker
-  if (
-    requestUrl.pathname.startsWith('/_next/') ||
-    requestUrl.pathname.startsWith('/__next') ||
-    requestUrl.pathname.startsWith('/api/') === false && requestUrl.pathname.includes('.') && !requestUrl.pathname.endsWith('.html') && !requestUrl.pathname.endsWith('.svg') && !requestUrl.pathname.endsWith('.png') ||
-    event.request.method !== 'GET'
-  ) {
+async function putSafe(name, request, response) {
+  if (!response || response.status !== 200) return;
+  const cache = await caches.open(name);
+  await cache.put(request, response);
+}
+
+async function apiNetworkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) putSafe(API_CACHE, request, response.clone());
+    return response;
+  } catch (e) {
+    const cached = await caches.match(request, { cacheName: API_CACHE });
+    if (cached) {
+      try {
+        const data = await cached.clone().json();
+        const body = Array.isArray(data)
+          ? data
+          : { ...data, is_stale: true, is_offline_cached: true, offline_notice: 'Offline: showing saved data, not live sensor readings.' };
+        return new Response(JSON.stringify(body), {
+          headers: { 'Content-Type': 'application/json', 'X-Data-Stale': 'true', 'X-Offline-Cached': 'true' },
+        });
+      } catch (_) {
+        return cached;
+      }
+    }
+    return new Response(JSON.stringify({ error: 'OFFLINE_UNAVAILABLE', is_stale: true, is_offline_cached: true }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  // API (may be cross-origin, e.g. http://127.0.0.1:8000/api)
+  if (isApi(url)) {
+    event.respondWith(apiNetworkFirst(request));
     return;
   }
 
-  // API Requests: Network first with transparent offline cached fallback
-  // CRITICAL RULE: Never present cached telemetry as live hardware data!
-  if (requestUrl.pathname.startsWith('/api/')) {
+  if (url.origin !== self.location.origin) return;
+
+  // Next.js dev/HMR: never touch
+  if (url.pathname.startsWith('/_next/webpack-hmr') || url.pathname.startsWith('/__nextjs')) return;
+
+  // Hashed build assets: cache-first
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              // Store in cache with custom metadata headers
-              cache.put(event.request, clone);
-            });
-          }
-          return response;
+      caches.match(request).then(
+        (hit) =>
+          hit ||
+          fetch(request).then((res) => {
+            putSafe(STATIC_CACHE, request, res.clone());
+            return res;
+          })
+      )
+    );
+    return;
+  }
+
+  // Page navigations: network-first -> cached page -> offline page
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          putSafe(PAGES_CACHE, request, res.clone());
+          return res;
         })
         .catch(async () => {
-          const cached = await caches.match(event.request);
-          if (cached) {
-            try {
-              const data = await cached.json();
-              // Explicitly label as stale offline data
-              const staleData = {
-                ...data,
-                is_stale: true,
-                is_offline_cached: true,
-                cached_at: new Date().toISOString(),
-                offline_notice: "CAUTION: You are offline. Showing cached agricultural telemetry. Do NOT treat as live sensor data."
-              };
-              return new Response(JSON.stringify(staleData), {
-                headers: {
-                  'Content-Type': 'application/json',
-                  'X-Data-Stale': 'true',
-                  'X-Offline-Cached': 'true'
-                }
-              });
-            } catch (e) {
-              return cached;
-            }
-          }
-          return new Response(JSON.stringify({
-            error: "OFFLINE_UNAVAILABLE",
-            is_stale: true,
-            is_offline_cached: true,
-            message: "No network connectivity and no offline cache available for this telemetry request."
-          }), {
-            status: 503,
-            headers: { 'Content-Type': 'application/json' }
-          });
+          return (
+            (await caches.match(request, { cacheName: PAGES_CACHE })) ||
+            (await caches.match('/offline.html')) ||
+            Response.error()
+          );
         })
     );
     return;
   }
 
-  // Navigation / Static Page Requests: Stale-While-Revalidate
-  const isHtmlNavigation = event.request.mode === 'navigate';
+  // Other static files: stale-while-revalidate
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
-          }
-          return networkResponse;
+    caches.match(request).then((hit) => {
+      const net = fetch(request)
+        .then((res) => {
+          putSafe(STATIC_CACHE, request, res.clone());
+          return res;
         })
-        .catch(() => (isHtmlNavigation ? (cached || caches.match('/')) : cached));
-
-      return cached || fetchPromise;
+        .catch(() => hit);
+      return hit || net;
     })
   );
 });
 
-
-// Push Notification Handler
+// ---- Push notifications ----
 self.addEventListener('push', (event) => {
-  let payload = {
-    title: 'Krishi Jal Irrigation Alert',
-    body: 'Agricultural threshold update from field sensors.',
-    url: '/alerts'
-  };
-
+  let payload = { title: 'Krishi Jal Irrigation Alert', body: 'Agricultural threshold update from field sensors.', url: '/alerts' };
   if (event.data) {
-    try {
-      payload = event.data.json();
-    } catch (e) {
-      payload.body = event.data.text();
-    }
+    try { payload = { ...payload, ...event.data.json() }; } catch (e) { payload.body = event.data.text(); }
   }
-
-  const options = {
-    body: payload.body,
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    vibrate: [200, 100, 200],
-    data: { url: payload.url || '/alerts' },
-    actions: [
-      { action: 'open', title: 'View Alert' },
-      { action: 'close', title: 'Dismiss' }
-    ]
-  };
-
-  event.waitUntil(self.registration.showNotification(payload.title, options));
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      vibrate: [200, 100, 200],
+      data: { url: payload.url || '/alerts' },
+      actions: [{ action: 'open', title: 'View Alert' }, { action: 'close', title: 'Dismiss' }],
+    })
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  if (event.action !== 'close') {
-    const targetUrl = event.notification.data?.url || '/alerts';
-    event.waitUntil(
-      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-        for (const client of windowClients) {
-          if (client.url.includes(targetUrl) && 'focus' in client) {
-            return client.focus();
-          }
-        }
-        if (clients.openWindow) {
-          return clients.openWindow(targetUrl);
-        }
-      })
-    );
-  }
+  if (event.action === 'close') return;
+  const target = (event.notification.data && event.notification.data.url) || '/alerts';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) if (c.url.includes(target) && 'focus' in c) return c.focus();
+      return clients.openWindow ? clients.openWindow(target) : undefined;
+    })
+  );
 });
