@@ -7,7 +7,13 @@ export default function PwaRegister() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
 
-    if (process.env.NODE_ENV !== 'production') {
+    const isLocalDev =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === '[::1]');
+
+    if (process.env.NODE_ENV !== 'production' || isLocalDev) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
       if ('caches' in window) {
         caches.keys().then((names) => names.filter((n) => n.startsWith('krishi-jal')).forEach((n) => caches.delete(n)));

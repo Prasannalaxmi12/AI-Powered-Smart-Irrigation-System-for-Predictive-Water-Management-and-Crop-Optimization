@@ -5,9 +5,9 @@ echo ======================================================================
 echo Farmer Dashboard: http://localhost:3000
 echo.
 cd frontend
-if exist .next\BUILD_ID (
-    echo Cleaning stale production build cache...
-    rmdir /s /q .next
+if exist .next\cache (
+    echo Refreshing Next.js cache...
+    rmdir /s /q .next\cache
 )
 npm run dev
 pause
