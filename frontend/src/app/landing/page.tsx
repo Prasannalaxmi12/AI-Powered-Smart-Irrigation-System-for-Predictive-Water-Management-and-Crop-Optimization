@@ -18,7 +18,6 @@ import {
   Smartphone, 
   CheckCircle,
   CloudSun,
-  Award,
   ChevronRight
 } from 'lucide-react';
 
@@ -445,56 +444,6 @@ export default function LandingPage() {
             <div className="text-xs text-purple-700 font-bold flex items-center pt-2">
               <span>{c.p4Tag}</span>
               <ChevronRight className="w-4 h-4 ml-1 rtl:rotate-180" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Demonstration Section */}
-      <section className="bg-gradient-to-br from-agri-900 to-agri-950 text-white py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="space-y-4 max-w-xl">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
-              {c.caseTag}
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-white">
-              {c.caseTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-agri-200 leading-relaxed font-normal">
-              {c.caseDesc}
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/"
-                className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg inline-flex items-center space-x-2"
-              >
-                <span>{c.caseCta}</span>
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-white/10 p-6 rounded-3xl border border-white/20 backdrop-blur-md w-full max-w-sm space-y-4">
-            <h4 className="text-sm font-bold text-white flex items-center">
-              <Award className="w-5 h-5 text-amber-400 mr-2" />
-              {c.caseScoreTitle}
-            </h4>
-            <div className="text-4xl font-black text-emerald-400">
-              94 <span className="text-lg text-agri-200 font-normal">/ 100</span>
-            </div>
-            <div className="space-y-2 text-xs text-agri-100">
-              <div className="flex justify-between py-1 border-b border-white/10">
-                <span>{c.caseWaterConserved}</span>
-                <strong className="text-white">86,327 L</strong>
-              </div>
-              <div className="flex justify-between py-1 border-b border-white/10">
-                <span>{c.casePowerConserved}</span>
-                <strong className="text-white">56.2 kWh</strong>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>{c.caseRainSavings}</span>
-                <strong className="text-white">₹890.00</strong>
-              </div>
             </div>
           </div>
         </div>
