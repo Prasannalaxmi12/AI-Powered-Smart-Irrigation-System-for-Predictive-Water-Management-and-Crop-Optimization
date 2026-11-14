@@ -177,6 +177,23 @@ class WeatherService:
                 wind_kmh = round(float(curr_vals.get("windSpeedAvg", 2.5)) * 3.6, 1)
                 rain_24h = round(float(curr_vals.get("rainAccumulation", 0.0) or 0.0), 1)
 
+                hour = datetime.now().hour
+                is_night = hour >= 19 or hour < 6
+                is_evening = 17 <= hour < 19
+
+                if rain_24h > 2.0:
+                    live_cond = "Rain"
+                    live_desc = "Tomorrow.io: Precipitation forecast"
+                elif is_night:
+                    live_cond = "Clear Night"
+                    live_desc = "Tomorrow.io: Clear nocturnal skies; minimal evapotranspiration"
+                elif is_evening:
+                    live_cond = "Clear Evening"
+                    live_desc = "Tomorrow.io: Sunset twilight window; declining transpiration"
+                else:
+                    live_cond = "Sunny"
+                    live_desc = "Tomorrow.io: Favorable sunny farming skies"
+
                 return {
                     "is_simulated": False,
                     "data_source": "TOMORROW_IO_LIVE",
@@ -186,13 +203,13 @@ class WeatherService:
                     "longitude": lon,
                     "current": {
                         "temperature_c": curr_temp,
-                        "feels_like_c": curr_temp + 1.2,
+                        "feels_like_c": curr_temp + (1.2 if not is_night else -0.5),
                         "humidity_pct": curr_humid,
                         "wind_speed_kmh": wind_kmh,
                         "rainfall_forecast_24h_mm": rain_24h,
-                        "solar_radiation_mj": 22.1,
-                        "condition": "Rain" if rain_24h > 2.0 else "Sunny",
-                        "description": "Tomorrow.io weather radar forecast",
+                        "solar_radiation_mj": 0.0 if is_night else (2.5 if is_evening else 22.1),
+                        "condition": live_cond,
+                        "description": live_desc,
                         "et0_evapotranspiration_mm": self.calculate_et0(curr_temp, curr_humid, wind_kmh)
                     },
                     "forecast": daily_forecast,
@@ -337,7 +354,7 @@ class WeatherService:
             et0_demand = 5.6
 
 
-        elif 17 <= hour < 20:
+        elif 17 <= hour < 19:
 
 
             curr_temp = 27.5

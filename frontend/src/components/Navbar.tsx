@@ -34,9 +34,46 @@ interface NavbarProps {
   unreadAlertsCount?: number;
 }
 
+function getLocalizedCondition(cond: string, lang: string): string {
+  const c = (cond || '').toLowerCase();
+  if (c.includes('rain')) {
+    if (lang === 'kn') return 'ಮಳೆ';
+    if (lang === 'te') return 'వర్షం';
+    if (lang === 'hi') return 'बारिश';
+    if (lang === 'ta') return 'மழை';
+    return 'Rain';
+  }
+  if (c.includes('night')) {
+    if (lang === 'kn') return 'ಸ್ವಚ್ಛ ರಾತ್ರಿ';
+    if (lang === 'te') return 'స్పష్టమైన రాత్రి';
+    if (lang === 'hi') return 'साफ़ रात';
+    if (lang === 'ta') return 'தெளிவான இரவு';
+    return 'Clear Night';
+  }
+  if (c.includes('evening') || c.includes('sunset')) {
+    if (lang === 'kn') return 'ಸಂಜೆ ಮುಸ್ಸಂಜೆ';
+    if (lang === 'te') return 'సాయంత్రం వేళ';
+    if (lang === 'hi') return 'सांध्यकाल';
+    if (lang === 'ta') return 'மாலை நேரம்';
+    return 'Clear Evening';
+  }
+  if (c.includes('cloud')) {
+    if (lang === 'kn') return 'ಭಾಗಶಃ ಮೋಡ';
+    if (lang === 'te') return 'పాక్షిక మేఘావృతం';
+    if (lang === 'hi') return 'आंशिक बादल';
+    if (lang === 'ta') return 'பகுதி மேகமூட்டம்';
+    return 'Partly Cloudy';
+  }
+  if (lang === 'kn') return 'ಬಿಸಿಲು';
+  if (lang === 'te') return 'ఎండ';
+  if (lang === 'hi') return 'धूप';
+  if (lang === 'ta') return 'வெயில்';
+  return 'Sunny';
+}
+
 export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: NavbarProps) {
   const pathname = usePathname();
-  const { t, isSpeaking, stopSpeaking } = useLanguage();
+  const { t, language, isSpeaking, stopSpeaking } = useLanguage();
   const { farmer, signedIn } = useFarmer();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [weatherDisplay, setWeatherDisplay] = useState<{
@@ -53,14 +90,25 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
 
   useEffect(() => {
     const hour = new Date().getHours();
-    const isNight = hour >= 20 || hour < 6;
-    const isEvening = hour >= 17 && hour < 20;
+    const isNight = hour >= 19 || hour < 6;
+    const isEvening = hour >= 17 && hour < 19;
 
     api.getWeather().then((data) => {
       if (data?.current) {
+        let cond = data.current.condition || 'Clear';
+        if (isNight) {
+          if (cond.toLowerCase().includes('sunny') || cond.toLowerCase().includes('clear')) {
+            cond = 'Clear Night';
+          }
+        } else if (isEvening) {
+          if (cond.toLowerCase().includes('sunny')) {
+            cond = 'Clear Evening';
+          }
+        }
+
         setWeatherDisplay({
           temp: Math.round(data.current.temperature_c),
-          condition: data.current.condition,
+          condition: cond,
           isNight,
           isEvening
         });
@@ -68,7 +116,7 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
     }).catch(() => {
       setWeatherDisplay({
         temp: isNight ? 23 : isEvening ? 27 : 31,
-        condition: isNight ? 'Clear Night' : isEvening ? 'Partly Cloudy' : 'Sunny',
+        condition: isNight ? 'Clear Night' : isEvening ? 'Clear Evening' : 'Sunny',
         isNight,
         isEvening
       });
@@ -158,7 +206,7 @@ export default function Navbar({ onOpenVoiceModal, unreadAlertsCount = 0 }: Navb
                 ) : (
                   <CloudSun className="w-4 h-4 text-amber-300" />
                 )}
-                <span>{weatherDisplay.temp}°C {weatherDisplay.condition}</span>
+                <span>{weatherDisplay.temp}°C {getLocalizedCondition(weatherDisplay.condition, language)}</span>
               </Link>
             </div>
 
