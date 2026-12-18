@@ -1,4 +1,4 @@
-# AI-Powered Smart Irrigation System for Predictive Water Management and Crop Optimization
+cd# AI-Powered Smart Irrigation System for Predictive Water Management and Crop Optimization
 
 ![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black?style=flat&logo=next.js)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat&logo=fastapi)
